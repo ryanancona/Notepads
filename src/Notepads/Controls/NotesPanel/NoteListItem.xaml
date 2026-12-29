@@ -6,8 +6,7 @@
     <Grid Background="Transparent"
           PointerEntered="Root_OnPointerEntered"
           PointerExited="Root_OnPointerExited"
-          PointerCanceled="Root_OnPointerExited"
-          PointerCaptureLost="Root_OnPointerExited">
+          PointerCanceled="Root_OnPointerExited">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>

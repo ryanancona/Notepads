@@ -68,6 +68,12 @@
                             </Storyboard>
                         </controls:SetsView.Resources>
 
+                        <controls:SetsView.ItemHeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </controls:SetsView.ItemHeaderTemplate>
+
                         <controls:SetsView.SetsStartHeader>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -407,7 +413,7 @@
             </Grid>
             <Grid Column="1"
                   ui:FrameworkElementExtensions.Cursor="Hand">
-                <TextBlock x:Name="PathIndicator" Style="{StaticResource StatusBarTextBlockStyle}" 
+                <TextBlock x:Name="PathIndicator" Style="{StaticResource StatusBarTextBlockStyle}" TextTrimming="CharacterEllipsis"
                            Padding ="4,4,8,4"
                            IsTapEnabled="True"
                            Tapped="StatusBarComponent_OnTapped">

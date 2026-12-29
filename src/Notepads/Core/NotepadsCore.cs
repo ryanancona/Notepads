@@ -401,6 +401,15 @@ namespace Notepads.Core
             _sets.ScrollTo(offset);
         }
 
+        // Notes are text files, so only other file types are worth showing
+        private static string GetTabTitle(ITextEditor textEditor)
+        {
+            var fileName = textEditor.EditingFileName ?? textEditor.FileNamePlaceholder;
+            return fileName.Length > 4 && fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)
+                ? fileName.Substring(0, fileName.Length - 4)
+                : fileName;
+        }
+
         private SetsViewItem CreateTextEditorSetsViewItem(ITextEditor textEditor)
         {
             var modifierIcon = new FontIcon()
@@ -414,7 +423,7 @@ namespace Notepads.Core
 
             var textEditorSetsViewItem = new SetsViewItem
             {
-                Header = textEditor.EditingFileName ?? textEditor.FileNamePlaceholder,
+                Header = GetTabTitle(textEditor),
                 Content = textEditor,
                 SelectionIndicatorForeground = new SolidColorBrush(ThemeSettingsService.AppAccentColor),
                 Icon = modifierIcon
@@ -481,7 +490,7 @@ namespace Notepads.Core
             {
                 if (textEditor.EditingFileName != null)
                 {
-                    item.Header = textEditor.EditingFileName;
+                    item.Header = GetTabTitle(textEditor);
                 }
                 item.Icon.Visibility = Visibility.Collapsed;
             }
@@ -579,7 +588,7 @@ namespace Notepads.Core
             if (!(sender is ITextEditor textEditor)) return;
             var item = GetTextEditorSetsViewItem(textEditor);
             if (item == null) return;
-            item.Header = textEditor.EditingFileName ?? textEditor.FileNamePlaceholder;
+            item.Header = GetTabTitle(textEditor);
             TextEditorRenamed?.Invoke(this, textEditor);
         }
 

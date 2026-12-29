@@ -12,7 +12,7 @@ function Click($e, [switch]$Right) { # A real click, as hover and focus matter
   [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point ([int]($r.X + $r.Width / 2)), ([int]($r.Y + $r.Height / 2))
   Start-Sleep -Milliseconds 600
   if ($Right) { [Mouse]::mouse_event(8, 0, 0, 0, 0); [Mouse]::mouse_event(16, 0, 0, 0, 0) }
-  else { [Mouse]::mouse_event(2, 0, 0, 0, 0); [Mouse]::mouse_event(4, 0, 0, 0, 0) }
+  else { [Mouse]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 120; [Mouse]::mouse_event(4, 0, 0, 0, 0) }
   Start-Sleep 2
 }
 Click (Find 'TodayButton')
@@ -31,11 +31,21 @@ Click (Find 'SearchBox'); Keys 'hosting' 2
 Shot '6-search'
 Check 'search finds the note' ($null -ne (FindName 'Untitled'))
 Keys '^a{DEL}' 2
-Click (FindName 'Homepage copy review')
-$row = FindName 'Untitled (2)'
-if ($row) { Click $row; Click (FindName 'Delete'); Check 'delete moves to trash' (Test-Path "$notes\Trash\Untitled (2).txt") }
+function Row($name) { # The notes list button, not the tab of the same name
+  $c = New-Object System.Windows.Automation.AndCondition (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), $name),
+    (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::Button))
+  (Window).FindFirst('Descendants', $c)
+}
+Click (Row 'Homepage copy review')
+Click (FindName 'Pin'); Shot '6b-pinned'
+Check 'pins' ($null -ne (FindName 'PINNED'))
+$row = Row 'Untitled (2)'
+if ($row) { Click $row; Shot '6c-row'; Click (FindName 'Delete'); Shot '6d-trash'; Check 'delete moves to trash' (Test-Path "$notes\Trash\Untitled (2).txt") }
 Click (Find 'ThemeIndicator'); Shot '7-theme-menu'
 Click (FindName 'Dark'); Start-Sleep 2
+Check 'dark mode' ((Find 'ThemeIndicator').Current.Name -eq 'Dark')
+Click (Row 'Restore')
+Check 'restore from trash' (Test-Path "$notes\Untitled (2).txt")
 Shot '8-dark'
 if ($w = Window) { try { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(560, 640) } catch { Note "resize: $_" } }
 Start-Sleep 2; Shot '9-narrow'

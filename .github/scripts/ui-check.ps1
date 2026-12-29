@@ -53,6 +53,12 @@ try {
   New-Item -ItemType Directory -Force $old | Out-Null
   Set-Content "$old\Old note.txt" 'Saved by the first version'
   Start-App
+  # Windows asks once whether the app may use Documents
+  $yes = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst('Descendants',
+    (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Yes'))
+  Shot '0-permission'
+  Note "Permission question shown: $($null -ne $yes)"
+  if ($yes) { $yes.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 5 }
   Check 'moves notes of the first version' (Test-Path "$notes\Old note.txt")
   Check 'window opens' ($null -ne (Window))
   Shot '1-first-launch'

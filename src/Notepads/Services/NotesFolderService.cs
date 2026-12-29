@@ -9,6 +9,7 @@ namespace Notepads.Services
     using Notepads.Settings;
     using Notepads.Utilities;
     using Windows.ApplicationModel;
+    using Windows.Foundation.Metadata;
     using Windows.Storage;
     using Windows.Storage.AccessCache;
 
@@ -31,6 +32,10 @@ namespace Notepads.Services
         private static readonly Dictionary<string, NoteItem> NotesCache = new Dictionary<string, NoteItem>(StringComparer.OrdinalIgnoreCase);
 
         private static HashSet<string> _pinnedFileNames;
+
+        private static StorageFolder _perAppFolder;
+
+        private static string PerAppFolderName => Package.Current.Id.FamilyName + "!App";
 
         public static bool IsNotesFolderToken(string token) => token == FolderAccessToken || token == DefaultFolderAccessToken;
 
@@ -55,48 +60,58 @@ namespace Notepads.Services
                 }
             }
 
-            var folder = await CreateDefaultFolderAsync();
+            return _perAppFolder ?? await CreateDefaultFolderAsync();
+        }
+
+        // Call this from the UI thread, as Windows may ask the user for permission
+        private static async Task<StorageFolder> CreateDefaultFolderAsync()
+        {
+            // Without permission, Windows quietly redirects Documents to a subfolder named after the app
+            if (ApiInformation.IsMethodPresent("Windows.Storage.KnownFolders", "RequestAccessAsync"))
+            {
+                await KnownFolders.RequestAccessAsync(KnownFolderId.DocumentsLibrary);
+            }
+
+            var documents = KnownFolders.DocumentsLibrary;
+            var folder = await documents.CreateFolderAsync(DefaultFolderName, CreationCollisionOption.OpenIfExists);
+
+            if (folder.Path.IndexOf(PerAppFolderName, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                // Not allowed. Use it, but do not remember it, so that this is tried again at the next launch.
+                return _perAppFolder = folder;
+            }
+
+            await MoveNotesFromPerAppFolderAsync(documents, folder);
             StorageApplicationPermissions.FutureAccessList.AddOrReplace(DefaultFolderAccessToken, folder);
             return folder;
         }
 
-        private static async Task<StorageFolder> CreateDefaultFolderAsync()
+        // Notes saved before the permission was given
+        private static async Task MoveNotesFromPerAppFolderAsync(StorageFolder documents, StorageFolder folder)
         {
             try
             {
-                var library = await StorageLibrary.GetLibraryAsync(KnownLibraryId.Documents);
-                var documentsPath = UserDataPaths.GetDefault().Documents;
-                var documents = library.Folders.FirstOrDefault(item => string.Equals(item.Path, documentsPath, StringComparison.OrdinalIgnoreCase)) ?? library.Folders.First();
-                var folder = await documents.CreateFolderAsync(DefaultFolderName, CreationCollisionOption.OpenIfExists);
+                if (!(await documents.TryGetItemAsync(PerAppFolderName) is StorageFolder perAppFolder)) return;
+                if (!(await perAppFolder.TryGetItemAsync(DefaultFolderName) is StorageFolder oldFolder)) return;
 
-                await MoveNotesFromRedirectedFolderAsync(documents, folder);
-                return folder;
-            }
-            catch (Exception ex)
-            {
-                LoggingService.LogError($"[{nameof(NotesFolderService)}] Failed to create folder in Documents: {ex.Message}");
+                await MoveFilesAsync(oldFolder, folder);
 
-                // Still in Documents, but Windows redirects this one to a subfolder named after the app
-                return await KnownFolders.DocumentsLibrary.CreateFolderAsync(DefaultFolderName, CreationCollisionOption.OpenIfExists);
-            }
-        }
-
-        // The first version of this app saved its notes in the redirected folder
-        private static async Task MoveNotesFromRedirectedFolderAsync(StorageFolder documents, StorageFolder folder)
-        {
-            try
-            {
-                if (!(await documents.TryGetItemAsync(Package.Current.Id.FamilyName + "!App") is StorageFolder appFolder)) return;
-                if (!(await appFolder.TryGetItemAsync(DefaultFolderName) is StorageFolder redirectedFolder)) return;
-
-                foreach (var file in await redirectedFolder.GetFilesAsync())
+                if (await oldFolder.TryGetItemAsync(TrashFolderName) is StorageFolder oldTrashFolder)
                 {
-                    await file.MoveAsync(folder, file.Name, NameCollisionOption.GenerateUniqueName);
+                    await MoveFilesAsync(oldTrashFolder, await folder.CreateFolderAsync(TrashFolderName, CreationCollisionOption.OpenIfExists));
                 }
             }
             catch (Exception ex)
             {
                 LoggingService.LogError($"[{nameof(NotesFolderService)}] Failed to move notes: {ex.Message}");
+            }
+        }
+
+        private static async Task MoveFilesAsync(StorageFolder from, StorageFolder to)
+        {
+            foreach (var file in await from.GetFilesAsync())
+            {
+                await file.MoveAsync(to, file.Name, NameCollisionOption.GenerateUniqueName);
             }
         }
 
