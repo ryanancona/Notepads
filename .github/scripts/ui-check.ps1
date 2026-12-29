@@ -1,0 +1,71 @@
+# Installs the built app on the runner, uses it like a person would and takes screenshots
+param([string]$PackageDir, [string]$OutDir)
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
+$log = Join-Path $OutDir 'result.txt'
+function Note($text) { $text | Tee-Object -FilePath $log -Append }
+function Shot($name) {
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+  $bmp.Save((Join-Path $OutDir "$name.png")); $bmp.Dispose()
+}
+function Window {
+  $c = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ClassNameProperty), 'ApplicationFrameWindow'
+  [System.Windows.Automation.AutomationElement]::RootElement.FindFirst('Children', $c)
+}
+function Find($id) {
+  $c = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::AutomationIdProperty), $id
+  $w = Window; if ($w) { $w.FindFirst('Descendants', $c) }
+}
+function Invoke-Element($id) {
+  $e = Find $id
+  if (!$e) { Note "MISSING element $id"; return }
+  $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 2
+}
+function Keys($k, $wait = 1) { [System.Windows.Forms.SendKeys]::SendWait($k); Start-Sleep $wait }
+function Check($name, $ok) { Note ("{0} {1}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $name) }
+function Start-App {
+  Start-Process explorer.exe "shell:AppsFolder\$($script:pkg.PackageFamilyName)!App"
+  for ($i = 0; $i -lt 30 -and !(Window); $i++) { Start-Sleep 1 }
+  Start-Sleep 5
+  $w = Window
+  if ($w) { try { $w.SetFocus() } catch {} }
+}
+function Stop-App { # Close the window like a person would, so closing is tested too
+  $w = Window; if ($w) { $w.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() }
+  Start-Sleep 5
+}
+
+try {
+  $bundle = Get-ChildItem $PackageDir -Recurse -Include *.msixbundle, *.appxbundle | Select-Object -First 1
+  $cer = Get-ChildItem $PackageDir -Recurse -Filter *.cer | Select-Object -First 1
+  Import-Certificate $cer.FullName -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+  $deps = Get-ChildItem $PackageDir -Recurse -Include *.appx, *.msix | Where-Object { $_.FullName -match '\\Dependencies\\x64\\' }
+  Add-AppxPackage $bundle.FullName -DependencyPath $deps.FullName -ForceApplicationShutdown
+  $script:pkg = Get-AppxPackage Creed8.Notepad
+  Check 'installs' ($null -ne $pkg)
+
+  $notes = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Notes'
+  Start-App
+  Check 'window opens' ($null -ne (Window))
+  Shot '1-first-launch'
+  Keys 'Reply to the hosting question{ENTER}Finish the homepage review' 4
+  Shot '2-typed'
+  Check 'auto saves new note' (Test-Path "$notes\Untitled.txt")
+  if (Test-Path "$notes\Untitled.txt") { Note (Get-Content -Raw "$notes\Untitled.txt") }
+  Keys '^n' 2
+  Keys 'Second note' 1
+  Stop-App
+  Check 'saves on close' ((Get-ChildItem $notes -Filter *.txt | Get-Content -Raw) -match 'Second note')
+  Start-App
+  Shot '3-reopened'
+  if (Test-Path "$PSScriptRoot\ui-check-notes.ps1") { . "$PSScriptRoot\ui-check-notes.ps1" }
+} catch {
+  Note "ERROR $_ $($_.ScriptStackTrace)"
+  Shot 'error'
+}
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
+  Where-Object Message -match 'Notepad' | Select-Object -First 3 | ForEach-Object { Note $_.Message }
+Get-Content $log

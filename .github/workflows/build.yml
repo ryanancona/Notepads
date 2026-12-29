@@ -2,7 +2,7 @@ name: Build Windows app
 
 on:
   push:
-    branches: ['**']
+    branches-ignore: [ui-check]
   workflow_dispatch:
 
 permissions:
@@ -58,3 +58,30 @@ jobs:
           name: Creed8-Notepad
           path: Artifacts/
           if-no-files-found: error
+
+  ui-check:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: Creed8-Notepad
+          path: package
+      - name: Install and use the app
+        shell: powershell
+        run: |
+          Set-ExecutionPolicy -Scope Process Bypass -Force
+          .\.github\scripts\ui-check.ps1 -PackageDir "$PWD\package" -OutDir "$env:RUNNER_TEMP\shots"
+      # Keeps only the latest screenshots, on a branch of their own
+      - name: Publish screenshots
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/shots"
+          git init -q -b ui-check && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Screenshots of $GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ui-check
