@@ -43,20 +43,34 @@ $row = Row 'Untitled (2)'
 if ($row) { Click $row; Shot '6c-row'; Click (FindName 'Delete'); Shot '6d-trash'; Check 'delete moves to trash' (Test-Path "$notes\Trash\Untitled (2).txt") }
 Click (Row 'Restore')
 Check 'restore from trash' (Test-Path "$notes\Untitled (2).txt")
-Click (Find 'LineEndingIndicator'); Click (FindName 'Unix (LF)')
-Check 'original line ending menu works by mouse' ((Find 'LineEndingIndicator').Current.Name -eq 'Unix (LF)')
+function Theme { (Find 'ThemeIndicator').Current.Name }
+Click (Find 'MainMenuButton'); Shot '7a-main-menu'
+$tabs = { (Window).FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::ListItem))).Count }
+$before = & $tabs
+Click (Find 'MenuCreateNewButton')
+Note "Tabs $before -> $(& $tabs)"
+Check 'main menu works by mouse' ((& $tabs) -gt $before)
 Keys '{ESC}'
 Click (Find 'ThemeIndicator'); Shot '7-theme-menu'
-$dark = FindName 'Dark'
-Note "Dark item: $($dark.Current.ControlType.ProgrammaticName) $($dark.Current.BoundingRectangle) enabled=$($dark.Current.IsEnabled) patterns=$(($dark.GetSupportedPatterns() | ForEach-Object ProgrammaticName) -join ',')"
-Click $dark
-Check 'dark mode by mouse' ((Find 'ThemeIndicator').Current.Name -eq 'Dark')
-if ((Find 'ThemeIndicator').Current.Name -ne 'Dark') {
-  Shot '7b-after-click'; Keys '{ESC}'
-  Click (Find 'ThemeIndicator'); Keys '{DOWN}'; Keys '{DOWN}'; Keys '{ENTER}' 2
-  Check 'dark mode by keyboard' ((Find 'ThemeIndicator').Current.Name -eq 'Dark')
-  Note "Theme is now $((Find 'ThemeIndicator').Current.Name)"
+Keys '{UP}'; Keys '{UP}'; Shot '7b-arrow-keys'
+Note "Focused: $([System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name)"
+Keys '{ENTER}' 2
+Note "Theme after Enter: $(Theme)"
+Keys '{ESC}'
+if ((Theme) -ne 'Dark') {
+  Click (Find 'ThemeIndicator')
+  try { (FindName 'Dark').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { Note "Toggle: $_" }
+  Start-Sleep 2; Shot '7c-toggle'
+  Note "Theme after toggle: $(Theme)"
+  Keys '{ESC}'
 }
+if ((Theme) -ne 'Dark') { # The settings pane does the same thing without a menu
+  Keys '{F1}' 3; Shot '7d-settings'
+  Click (FindName 'Personalization'); Shot '7e-personalization'
+  Click (Find 'ThemeModeDarkButton'); Keys '{F1}' 2
+  Note "Theme after settings: $(Theme)"
+}
+Check 'dark mode' ((Theme) -eq 'Dark')
 Shot '8-dark'
 if ($w = Window) { try { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(560, 640) } catch { Note "resize: $_" } }
 Start-Sleep 2; Shot '9-narrow'

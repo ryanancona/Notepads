@@ -91,6 +91,8 @@ try {
   Note "ERROR $_ $($_.ScriptStackTrace)"
   Shot 'error'
 }
+Get-ChildItem "$env:LOCALAPPDATA\Packages\Creed8.Notepad*" -Recurse -Filter *.log -ErrorAction SilentlyContinue |
+  ForEach-Object { Select-String $_.FullName -Pattern 'Error|Exception' | Select-Object -Last 8 | ForEach-Object { Note $_.Line } }
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
   Where-Object Message -match 'Notepad' | Select-Object -First 3 | ForEach-Object { Note $_.Message }
 Get-Content $log

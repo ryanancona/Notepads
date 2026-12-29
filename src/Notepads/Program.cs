@@ -17,9 +17,7 @@ namespace Notepads
     {
         static void Main(string[] args)
         {
-#if DEBUG
-            Task.Run(LoggingService.InitializeFileSystemLoggingAsync);
-#endif
+            Task.Run(LoggingService.InitializeFileSystemLoggingAsync); // Only on this PC, nothing is sent
 
             IActivatedEventArgs activatedArgs = AppInstance.GetActivatedEventArgs();
 
