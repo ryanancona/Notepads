@@ -41,11 +41,22 @@ Click (FindName 'Pin'); Shot '6b-pinned'
 Check 'pins' ($null -ne (FindName 'PINNED'))
 $row = Row 'Untitled (2)'
 if ($row) { Click $row; Shot '6c-row'; Click (FindName 'Delete'); Shot '6d-trash'; Check 'delete moves to trash' (Test-Path "$notes\Trash\Untitled (2).txt") }
-Click (Find 'ThemeIndicator'); Shot '7-theme-menu'
-Click (FindName 'Dark'); Start-Sleep 2
-Check 'dark mode' ((Find 'ThemeIndicator').Current.Name -eq 'Dark')
 Click (Row 'Restore')
 Check 'restore from trash' (Test-Path "$notes\Untitled (2).txt")
+Click (Find 'LineEndingIndicator'); Click (FindName 'Unix (LF)')
+Check 'original line ending menu works by mouse' ((Find 'LineEndingIndicator').Current.Name -eq 'Unix (LF)')
+Keys '{ESC}'
+Click (Find 'ThemeIndicator'); Shot '7-theme-menu'
+$dark = FindName 'Dark'
+Note "Dark item: $($dark.Current.ControlType.ProgrammaticName) $($dark.Current.BoundingRectangle) enabled=$($dark.Current.IsEnabled) patterns=$(($dark.GetSupportedPatterns() | ForEach-Object ProgrammaticName) -join ',')"
+Click $dark
+Check 'dark mode by mouse' ((Find 'ThemeIndicator').Current.Name -eq 'Dark')
+if ((Find 'ThemeIndicator').Current.Name -ne 'Dark') {
+  Shot '7b-after-click'; Keys '{ESC}'
+  Click (Find 'ThemeIndicator'); Keys '{DOWN}'; Keys '{DOWN}'; Keys '{ENTER}' 2
+  Check 'dark mode by keyboard' ((Find 'ThemeIndicator').Current.Name -eq 'Dark')
+  Note "Theme is now $((Find 'ThemeIndicator').Current.Name)"
+}
 Shot '8-dark'
 if ($w = Window) { try { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(560, 640) } catch { Note "resize: $_" } }
 Start-Sleep 2; Shot '9-narrow'

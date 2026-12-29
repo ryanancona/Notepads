@@ -47,6 +47,16 @@ try {
   $script:pkg = Get-AppxPackage Creed8.Notepad
   Check 'installs' ($null -ne $pkg)
 
+  # On a normal PC Documents access is on. This server image may have it off, so report and allow it.
+  $consent = 'SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary'
+  foreach ($key in "HKLM:\$consent", "HKCU:\$consent", "HKCU:\$consent\$($pkg.PackageFamilyName)") {
+    Note "$key = $((Get-ItemProperty $key -ErrorAction SilentlyContinue).Value)"
+    if ($key -notmatch 'Creed8') {
+      New-Item $key -Force -ErrorAction SilentlyContinue | Out-Null
+      Set-ItemProperty $key Value Allow
+    }
+  }
+
   $notes = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Notes'
   # A note where the first version saved it
   $old = Join-Path (Split-Path $notes) "$($pkg.PackageFamilyName)!App\Notes"
