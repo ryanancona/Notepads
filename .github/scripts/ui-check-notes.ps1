@@ -11,6 +11,7 @@ function Click($e, [switch]$Right) { # A real click, as hover and focus matter
   $r = $e.Current.BoundingRectangle
   [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point ([int]($r.X + $r.Width / 2)), ([int]($r.Y + $r.Height / 2))
   Start-Sleep -Milliseconds 600
+  foreach ($i in 1..3) { [Mouse]::mouse_event(1, 2, 0, 0, 0); Start-Sleep -Milliseconds 80 } # Menus ignore a click without movement
   if ($Right) { [Mouse]::mouse_event(8, 0, 0, 0, 0); [Mouse]::mouse_event(16, 0, 0, 0, 0) }
   else { [Mouse]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 120; [Mouse]::mouse_event(4, 0, 0, 0, 0) }
   Start-Sleep 2
@@ -51,29 +52,15 @@ Click (Find 'MenuCreateNewButton')
 Note "Tabs $before -> $(& $tabs)"
 Check 'main menu works by mouse' ((& $tabs) -gt $before)
 Keys '{ESC}'
+Click (Row (Get-Date -Format 'yyyy-MM-dd'))
 Click (Find 'ThemeIndicator'); Shot '7-theme-menu'
-Keys '{UP}'; Keys '{UP}'; Shot '7b-arrow-keys'
-Note "Focused: $([System.Windows.Automation.AutomationElement]::FocusedElement.Current.Name)"
-Keys '{ENTER}' 2
-Note "Theme after Enter: $(Theme)"
-Keys '{ESC}'
-if ((Theme) -ne 'Dark') {
-  Click (Find 'ThemeIndicator')
-  try { (FindName 'Dark').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() } catch { Note "Toggle: $_" }
-  Start-Sleep 2; Shot '7c-toggle'
-  Note "Theme after toggle: $(Theme)"
-  Keys '{ESC}'
-}
-if ((Theme) -ne 'Dark') { # The settings pane does the same thing without a menu
-  Keys '{F1}' 3; Shot '7d-settings'
-  Click (FindName 'Personalization'); Shot '7e-personalization'
-  Click (Find 'ThemeModeDarkButton'); Keys '{F1}' 2
-  Note "Theme after settings: $(Theme)"
-}
+Click (FindName 'Dark')
 Check 'dark mode' ((Theme) -eq 'Dark')
 Shot '8-dark'
 if ($w = Window) { try { $w.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(560, 640) } catch { Note "resize: $_" } }
 Start-Sleep 2; Shot '9-narrow'
+$open = & $tabs
 Stop-App; Start-App
 Shot '10-reopened-dark'
+Check 'tabs and theme come back' (((& $tabs) -eq $open) -and ((Theme) -eq 'Dark'))
 Get-ChildItem $notes -Recurse -File | ForEach-Object { Note $_.FullName.Substring($notes.Length) }

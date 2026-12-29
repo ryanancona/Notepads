@@ -96,3 +96,4 @@ Get-ChildItem "$env:LOCALAPPDATA\Packages\Creed8.Notepad*" -Recurse -Filter *.lo
 Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
   Where-Object Message -match 'Notepad' | Select-Object -First 3 | ForEach-Object { Note $_.Message }
 Get-Content $log
+if (Select-String $log -Pattern 'FAIL|ERROR|MISSING' -CaseSensitive) { exit 1 }

@@ -4,6 +4,7 @@ A personal fork of [Notepads](https://github.com/0x7c13/Notepads) by Jackie (Jia
 
 * **Auto save.** Every tab is saved to its file about a second after you stop typing. New notes go to `Documents\Notes`, or a folder you pick in Settings > Advanced.
 * **Tabs come back.** Open tabs are restored at launch. Ctrl+Shift+T reopens a closed tab.
+* **Notes list.** Search, pin and trash on the left, a Today button for a dated note, and a note name above the text that renames the file.
 * **Creed8 look** in light and dark. The theme menu is at the right end of the status bar.
 * **No usage data.** The upstream analytics are removed, so the privacy and telemetry notes below do not apply to this fork.
 
