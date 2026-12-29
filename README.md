@@ -11,7 +11,9 @@ A personal fork of [Notepads](https://github.com/0x7c13/Notepads) by Jackie (Jia
 **Install (Windows 10 version 1809 or later, 64-bit):**
 
 1. Open the **Actions** tab, pick the latest successful **Build Windows app** run and download **Creed8-Notepad**.
-2. Extract the zip, right-click `Add-AppDevPackage.ps1` and choose **Run with PowerShell**. It asks to trust the certificate of that build and then installs the app.
+2. Right-click the zip, choose **Extract All**, and double-click **Install Creed8 Notepad** in the extracted folder. Windows asks once for permission to trust that build.
+
+To update, do the same with a newer build. Notes, tabs and settings are kept.
 
 The upstream README follows.
 

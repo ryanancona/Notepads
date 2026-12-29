@@ -39,30 +39,56 @@ function Stop-App { # Close the window like a person would, so closing is tested
 }
 
 try {
-  $bundle = Get-ChildItem $PackageDir -Recurse -Include *.msixbundle, *.appxbundle | Select-Object -First 1
-  $cer = Get-ChildItem $PackageDir -Recurse -Filter *.cer | Select-Object -First 1
-  Import-Certificate $cer.FullName -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
-  $deps = Get-ChildItem $PackageDir -Recurse -Include *.appx, *.msix | Where-Object { $_.FullName -match '\\Dependencies\\x64\\' }
-  Add-AppxPackage $bundle.FullName -DependencyPath $deps.FullName -ForceApplicationShutdown
-  $script:pkg = Get-AppxPackage Creed8.Notepad
-  Check 'installs' ($null -ne $pkg)
-
   # On a normal PC Documents access is on. This server image may have it off, so report and allow it.
   $consent = 'SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary'
-  foreach ($key in "HKLM:\$consent", "HKCU:\$consent", "HKCU:\$consent\$($pkg.PackageFamilyName)") {
+  foreach ($key in "HKLM:\$consent", "HKCU:\$consent") {
     Note "$key = $((Get-ItemProperty $key -ErrorAction SilentlyContinue).Value)"
-    if ($key -notmatch 'Creed8') {
-      New-Item $key -Force -ErrorAction SilentlyContinue | Out-Null
-      Set-ItemProperty $key Value Allow
-    }
+    New-Item $key -Force -ErrorAction SilentlyContinue | Out-Null
+    Set-ItemProperty $key Value Allow
   }
 
   $notes = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Notes'
+  function Install { # The way a person does it. CI is set here, so a failure does not wait for a key.
+    & cmd.exe /c "`"$PackageDir\Install Creed8 Notepad.cmd`"" 2>&1 | ForEach-Object { Note "  installer: $_" }
+    $script:pkg = Get-AppxPackage Creed8.Notepad
+    for ($i = 0; $i -lt 30 -and !(Window); $i++) { Start-Sleep 1 }
+    Start-Sleep 5
+  }
+
+  # Update: install an earlier build, write a note with it, then run the new installer over it
+  foreach ($run in (gh run list --repo $env:GITHUB_REPOSITORY --workflow build.yml --branch creed8-notepad --limit 6 --json databaseId --jq '.[].databaseId')) {
+    if ($run -eq $env:GITHUB_RUN_ID) { continue }
+    $ErrorActionPreference = 'Continue'
+    gh run download $run --repo $env:GITHUB_REPOSITORY --name Creed8-Notepad --dir earlier 2>&1 | Out-Null
+    $ErrorActionPreference = 'Stop'
+    if (Test-Path earlier) { break }
+  }
+  if (Test-Path earlier) {
+    Import-Certificate (Get-ChildItem earlier -Recurse -Filter *.cer | Select-Object -First 1).FullName -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+    $deps = (Get-ChildItem earlier -Recurse -Include *.appx, *.msix | Where-Object FullName -match '\\Dependencies\\(x64\\)?[^\\]+$').FullName
+    Add-AppxPackage (Get-ChildItem earlier -Recurse -Include *.msixbundle, *.appxbundle | Select-Object -First 1).FullName -DependencyPath $deps
+    $script:pkg = Get-AppxPackage Creed8.Notepad
+    $oldVersion = $pkg.Version
+    Start-App
+    Keys 'Written before the update' 4
+    Install # While the app is open, as people will do
+    Note "Updated $oldVersion to $($pkg.Version)"
+    Check 'installer updates' ([version]$pkg.Version -gt [version]$oldVersion)
+    Check 'old certificates are removed' (@(Get-ChildItem Cert:\LocalMachine\TrustedPeople | Where-Object Subject -eq 'CN=Creed8 Notepad').Count -eq 1)
+    Check 'note survives the update' ((Get-Content -Raw "$notes\Untitled.txt") -match 'Written before the update')
+    Check 'tab survives the update' ((Find 'NoteDateText') -and (Find 'PathIndicator').Current.Name -match 'Untitled.txt$')
+    Shot '00-updated'
+    Stop-App
+    Remove-AppxPackage $pkg.PackageFullName
+    Remove-Item $notes -Recurse -Force
+  } else { Note 'SKIPPED update check, no earlier build found' }
+
   # A note where the first version saved it
-  $old = Join-Path (Split-Path $notes) "$($pkg.PackageFamilyName)!App\Notes"
+  $old = Join-Path (Split-Path $notes) "Creed8.Notepad_wefpabq7yqsjw!App\Notes"
   New-Item -ItemType Directory -Force $old | Out-Null
   Set-Content "$old\Old note.txt" 'Saved by the first version'
-  Start-App
+  Install
+  Check 'installs' ($null -ne $pkg)
   # Windows asks once whether the app may use Documents
   $yes = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst('Descendants',
     (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::NameProperty), 'Yes'))

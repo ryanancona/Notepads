@@ -51,6 +51,7 @@ $before = & $tabs
 Click (Find 'MenuCreateNewButton')
 Note "Tabs $before -> $(& $tabs)"
 Check 'main menu works by mouse' ((& $tabs) -gt $before)
+Keys '^w' # Blank tabs are not kept, so do not count this one
 Keys '{ESC}'
 Click (Row (Get-Date -Format 'yyyy-MM-dd'))
 Click (Find 'ThemeIndicator'); Shot '7-theme-menu'

@@ -53,10 +53,21 @@ jobs:
             Select-Object -Unique -First 10 | ForEach-Object { "::error::$_" }
           exit $code
 
+      - name: Add installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory dist\files\Dependencies | Out-Null
+          Get-ChildItem Artifacts -Recurse -Include *.msixbundle, *.appxbundle, *.cer | Copy-Item -Destination dist\files
+          Get-ChildItem Artifacts -Recurse -Include *.appx, *.msix | Where-Object FullName -match '\\Dependencies\\x64\\' | Copy-Item -Destination dist\files\Dependencies
+          Copy-Item installer\install.ps1 dist\files
+          Copy-Item 'installer\Install Creed8 Notepad.cmd' dist
+          Get-ChildItem dist -Recurse -File | ForEach-Object FullName
+
       - uses: actions/upload-artifact@v4
         with:
           name: Creed8-Notepad
-          path: Artifacts/
+          path: dist/
           if-no-files-found: error
 
   ui-check:
@@ -65,17 +76,20 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
         with:
           name: Creed8-Notepad
-          path: package
+          path: my package
       - name: Install and use the app
         shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           Set-ExecutionPolicy -Scope Process Bypass -Force
-          .\.github\scripts\ui-check.ps1 -PackageDir "$PWD\package" -OutDir "$env:RUNNER_TEMP\shots"
+          .\.github\scripts\ui-check.ps1 -PackageDir "$PWD\my package" -OutDir "$env:RUNNER_TEMP\shots"
       # Keeps only the latest screenshots, on a branch of their own
       - name: Publish screenshots
         if: always()
