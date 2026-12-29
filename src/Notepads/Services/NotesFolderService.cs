@@ -62,31 +62,37 @@ namespace Notepads.Services
 
         private static async Task<StorageFolder> CreateDefaultFolderAsync()
         {
-            // Not KnownFolders.DocumentsLibrary: Windows redirects folders created there to "Documents\\<app id>"
-            var documentsPath = UserDataPaths.GetDefault().Documents;
-            var documents = await StorageFolder.GetFolderFromPathAsync(documentsPath);
-            var folder = await documents.CreateFolderAsync(DefaultFolderName, CreationCollisionOption.OpenIfExists);
+            try
+            {
+                var library = await StorageLibrary.GetLibraryAsync(KnownLibraryId.Documents);
+                var documentsPath = UserDataPaths.GetDefault().Documents;
+                var documents = library.Folders.FirstOrDefault(item => string.Equals(item.Path, documentsPath, StringComparison.OrdinalIgnoreCase)) ?? library.Folders.First();
+                var folder = await documents.CreateFolderAsync(DefaultFolderName, CreationCollisionOption.OpenIfExists);
 
-            await MoveNotesFromRedirectedFolderAsync(documentsPath, folder);
-            return folder;
+                await MoveNotesFromRedirectedFolderAsync(documents, folder);
+                return folder;
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError($"[{nameof(NotesFolderService)}] Failed to create folder in Documents: {ex.Message}");
+
+                // Still in Documents, but Windows redirects this one to a subfolder named after the app
+                return await KnownFolders.DocumentsLibrary.CreateFolderAsync(DefaultFolderName, CreationCollisionOption.OpenIfExists);
+            }
         }
 
         // The first version of this app saved its notes in the redirected folder
-        private static async Task MoveNotesFromRedirectedFolderAsync(string documentsPath, StorageFolder folder)
+        private static async Task MoveNotesFromRedirectedFolderAsync(StorageFolder documents, StorageFolder folder)
         {
             try
             {
-                var redirectedPath = Path.Combine(documentsPath, Package.Current.Id.FamilyName + "!App", DefaultFolderName);
-                var redirectedFolder = await StorageFolder.GetFolderFromPathAsync(redirectedPath);
+                if (!(await documents.TryGetItemAsync(Package.Current.Id.FamilyName + "!App") is StorageFolder appFolder)) return;
+                if (!(await appFolder.TryGetItemAsync(DefaultFolderName) is StorageFolder redirectedFolder)) return;
 
                 foreach (var file in await redirectedFolder.GetFilesAsync())
                 {
                     await file.MoveAsync(folder, file.Name, NameCollisionOption.GenerateUniqueName);
                 }
-            }
-            catch (FileNotFoundException)
-            {
-                // Nothing to move
             }
             catch (Exception ex)
             {

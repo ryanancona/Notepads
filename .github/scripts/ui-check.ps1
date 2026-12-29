@@ -60,6 +60,10 @@ try {
   Shot '2-typed'
   Check 'auto saves new note' (Test-Path "$notes\Untitled.txt")
   if (Test-Path "$notes\Untitled.txt") { Note (Get-Content -Raw "$notes\Untitled.txt") }
+  if (!(Test-Path "$notes\Untitled.txt")) {
+    $found = Get-ChildItem (Split-Path $notes) -Recurse -Filter 'Untitled.txt' | Select-Object -First 1
+    if ($found) { Note "Saved in $($found.DirectoryName) instead"; $notes = $found.DirectoryName } else { New-Item -ItemType Directory -Force $notes | Out-Null }
+  }
   Keys '^n' 2
   Keys 'Second note' 1
   Stop-App
