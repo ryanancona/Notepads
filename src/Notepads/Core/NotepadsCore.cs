@@ -458,6 +458,11 @@ namespace Notepads.Core
             return null;
         }
 
+        public void MarkTextEditorSaveFailed(ITextEditor textEditor)
+        {
+            MarkTextEditorSetNotSaved(textEditor);
+        }
+
         private void MarkTextEditorSetNotSaved(ITextEditor textEditor)
         {
             if (textEditor == null) return;
@@ -532,7 +537,11 @@ namespace Notepads.Core
             if (!(sender is ITextEditor textEditor)) return;
             if (textEditor.IsModified)
             {
-                MarkTextEditorSetNotSaved(textEditor);
+                // With auto save the icon would flicker on every edit, so it only marks failed saves
+                if (!AppSettingsService.IsAutoSaveEnabled)
+                {
+                    MarkTextEditorSetNotSaved(textEditor);
+                }
             }
             else
             {

@@ -429,4 +429,22 @@
     <value>Exit app when closing last tab</value>
     <comment>AdvancedPage AppLifecyclePreferenceSettings ExitingLastTabClosesWindowToggleSwitch On display text.</comment>
   </data>
+  <data name="AdvancedPage_AutoSaveSettings_Title.Text" xml:space="preserve">
+    <value>Auto save</value>
+  </data>
+  <data name="AdvancedPage_AutoSaveSettings_OnOffToggleSwitch.OnContent" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="AdvancedPage_AutoSaveSettings_OnOffToggleSwitch.OffContent" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="AdvancedPage_AutoSaveSettings_Description.Text" xml:space="preserve">
+    <value>Saves every tab as you type. New notes go in this folder:</value>
+  </data>
+  <data name="AdvancedPage_AutoSaveSettings_ChangeFolderButton.Content" xml:space="preserve">
+    <value>Change folder</value>
+  </data>
+  <data name="AdvancedPage_AutoSaveSettings_OpenFolderButton.Content" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
 </root>

@@ -39,6 +39,8 @@ namespace Notepads.Views.MainPage
             UpdateFileModificationStateIndicator(textEditor);
             UpdatePathIndicator(textEditor);
             UpdateEditorModificationIndicator(textEditor);
+            UpdateSaveStateIndicator(textEditor);
+            UpdateThemeIndicator();
             UpdateLineColumnIndicator(textEditor);
             UpdateFontZoomIndicator(textEditor);
             UpdateLineEndingIndicator(textEditor.GetLineEnding());
@@ -120,7 +122,7 @@ namespace Notepads.Views.MainPage
         private void UpdateEditorModificationIndicator(ITextEditor textEditor)
         {
             if (StatusBar == null) return;
-            if (textEditor.IsModified)
+            if (textEditor.IsModified && !AppSettingsService.IsAutoSaveEnabled)
             {
                 ModificationIndicator.Text = _resourceLoader.GetString("TextEditor_ModificationIndicator_Text");
                 ModificationIndicator.Visibility = Visibility.Visible;
@@ -132,6 +134,41 @@ namespace Notepads.Views.MainPage
                 ModificationIndicator.Visibility = Visibility.Collapsed;
                 ModificationIndicator.IsTapEnabled = false;
             }
+        }
+
+        private void UpdateThemeIndicator()
+        {
+            if (StatusBar == null) return;
+
+            var isAuto = ThemeSettingsService.UseWindowsTheme;
+            var isDark = ThemeSettingsService.ThemeMode == ElementTheme.Dark;
+
+            ThemeLightFlyoutItem.IsChecked = !isAuto && !isDark;
+            ThemeDarkFlyoutItem.IsChecked = !isAuto && isDark;
+            ThemeWindowsFlyoutItem.IsChecked = isAuto;
+            ThemeIndicator.Text = (isAuto ? ThemeWindowsFlyoutItem : isDark ? ThemeDarkFlyoutItem : ThemeLightFlyoutItem).Text;
+        }
+
+        private void ThemeFlyoutItem_OnClick(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is ToggleMenuFlyoutItem item)) return;
+
+            switch ((string)item.Tag)
+            {
+                case "Light":
+                    ThemeSettingsService.UseWindowsTheme = false;
+                    ThemeSettingsService.SetTheme(ElementTheme.Light);
+                    break;
+                case "Dark":
+                    ThemeSettingsService.UseWindowsTheme = false;
+                    ThemeSettingsService.SetTheme(ElementTheme.Dark);
+                    break;
+                default:
+                    ThemeSettingsService.UseWindowsTheme = true;
+                    break;
+            }
+
+            UpdateThemeIndicator();
         }
 
         private void UpdateEncodingIndicator(Encoding encoding)
@@ -353,6 +390,10 @@ namespace Notepads.Views.MainPage
             else if (sender == EncodingIndicator)
             {
                 EncodingIndicatorClicked(selectedEditor);
+            }
+            else if (sender == ThemeIndicator)
+            {
+                ThemeIndicator.ContextFlyout.ShowAt(ThemeIndicator);
             }
             else if (sender == ShadowWindowIndicator)
             {

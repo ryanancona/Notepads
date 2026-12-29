@@ -8,8 +8,7 @@
         <ResourceDictionary x:Key="Light">
             <SolidColorBrush x:Key="SetsViewBackground" Color="Transparent"/>
             <SolidColorBrush x:Key="SetsViewItemHeaderBackgroundSelected"
-                         Opacity="0.25"
-                         Color="White"/>
+                         Color="#FFFFFF"/>
             <SolidColorBrush x:Key="SetsViewItemHeaderBackgroundPointerOver"
                          Opacity="0.15"
                          Color="White"/>
@@ -42,8 +41,7 @@
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="SetsViewBackground" Color="Transparent"/>
             <SolidColorBrush x:Key="SetsViewItemHeaderBackgroundSelected"
-                         Opacity="0.25"
-                         Color="Black"/>
+                         Color="#2D2D2D"/>
             <SolidColorBrush x:Key="SetsViewItemHeaderBackgroundPointerOver"
                          Opacity="0.20"
                          Color="Black"/>

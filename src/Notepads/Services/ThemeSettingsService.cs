@@ -29,6 +29,28 @@ namespace Notepads.Services
         private static readonly ThemeListener ThemeListener = new ThemeListener();
         private static Brush _currentAppBackgroundBrush;
 
+        // Creed8 teal: the brighter one keeps links and icons readable on dark
+        private static readonly Color LightModeBrandColor = Color.FromArgb(255, 0x2C, 0x7A, 0x7B);
+        private static readonly Color DarkModeBrandColor = Color.FromArgb(255, 0x38, 0xB2, 0xAC);
+
+        // True until the user picks another accent color
+        private static bool _useBrandAccentColor;
+
+        private static Color GetBrandColor() => ThemeMode == ElementTheme.Dark ? DarkModeBrandColor : LightModeBrandColor;
+
+        private static void ChangeThemeMode(ElementTheme theme)
+        {
+            ThemeMode = theme;
+
+            if (_useBrandAccentColor)
+            {
+                _appAccentColor = _customAccentColor = GetBrandColor();
+                OnAccentColorChanged?.Invoke(null, _appAccentColor);
+            }
+
+            OnThemeChanged?.Invoke(null, theme);
+        }
+
         private static bool _useWindowsTheme;
 
         public static bool UseWindowsTheme
@@ -44,8 +66,7 @@ namespace Notepads.Services
                         var currentWindowsTheme = Application.Current.RequestedTheme.ToElementTheme();
                         if (ThemeMode != currentWindowsTheme)
                         {
-                            ThemeMode = currentWindowsTheme;
-                            OnThemeChanged?.Invoke(null, ThemeMode);
+                            ChangeThemeMode(currentWindowsTheme);
                         }
                     }
                     ApplicationSettingsStore.Write(SettingsKey.UseWindowsThemeBool, _useWindowsTheme);
@@ -89,6 +110,8 @@ namespace Notepads.Services
             get => _appAccentColor;
             set
             {
+                if (_useBrandAccentColor && value == _appAccentColor) return;
+                _useBrandAccentColor = false;
                 _appAccentColor = value;
                 OnAccentColorChanged?.Invoke(null, _appAccentColor);
                 ApplicationSettingsStore.Write(SettingsKey.AppAccentColorHexStr, value.ToHex());
@@ -126,7 +149,7 @@ namespace Notepads.Services
             }
             else
             {
-                _useWindowsAccentColor = true;
+                _useWindowsAccentColor = false;
             }
 
             UISettings.ColorValuesChanged += UiSettings_ColorValuesChanged;
@@ -138,6 +161,11 @@ namespace Notepads.Services
                 if (ApplicationSettingsStore.Read(SettingsKey.AppAccentColorHexStr) is string accentColorHexStr)
                 {
                     _appAccentColor = accentColorHexStr.ToColor();
+                }
+                else
+                {
+                    _useBrandAccentColor = true;
+                    _appAccentColor = GetBrandColor();
                 }
             }
         }
@@ -170,7 +198,7 @@ namespace Notepads.Services
             }
             else
             {
-                _appBackgroundPanelTintOpacity = 0.75;
+                _appBackgroundPanelTintOpacity = 1.0;
             }
         }
 
@@ -211,11 +239,12 @@ namespace Notepads.Services
 
         public static void SetTheme(ElementTheme theme)
         {
+            // Also store it when it matches the current theme, or the choice is lost once Windows changes
+            ApplicationSettingsStore.Write(SettingsKey.RequestedThemeStr, theme.ToString());
+
             if (ThemeMode != theme)
             {
-                ThemeMode = theme;
-                ApplicationSettingsStore.Write(SettingsKey.RequestedThemeStr, ThemeMode.ToString());
-                OnThemeChanged?.Invoke(null, theme);
+                ChangeThemeMode(theme);
             }
         }
 
@@ -271,8 +300,8 @@ namespace Notepads.Services
 
         private static Brush GetAppBackgroundBrush(ElementTheme theme)
         {
-            var darkModeBaseColor = Color.FromArgb(255, 46, 46, 46);
-            var lightModeBaseColor = Color.FromArgb(255, 240, 240, 240);
+            var darkModeBaseColor = Color.FromArgb(255, 0x24, 0x26, 0x27);
+            var lightModeBaseColor = Color.FromArgb(255, 0xF8, 0xF9, 0xFA);
 
             var baseColor = theme == ElementTheme.Light ? lightModeBaseColor : darkModeBaseColor;
 

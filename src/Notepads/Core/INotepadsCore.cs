@@ -59,6 +59,8 @@ namespace Notepads.Core
 
         void DeleteTextEditor(ITextEditor textEditor);
 
+        void MarkTextEditorSaveFailed(ITextEditor textEditor);
+
         int GetNumberOfOpenedTextEditors();
 
         bool TryGetSharingContent(ITextEditor textEditor, out string title, out string content);

@@ -26,6 +26,7 @@ namespace Notepads.Services
         public static event EventHandler<int> OnDefaultTabIndentsChanged;
         public static event EventHandler<bool> OnStatusBarVisibilityChanged;
         public static event EventHandler<bool> OnSessionBackupAndRestoreOptionChanged;
+        public static event EventHandler<bool> OnAutoSaveOptionChanged;
         public static event EventHandler<bool> OnHighlightMisspelledWordsChanged;
 
         private static string _editorFontFamily;
@@ -239,6 +240,20 @@ namespace Notepads.Services
             }
         }
 
+        private static bool _isAutoSaveEnabled;
+
+        public static bool IsAutoSaveEnabled
+        {
+            // The Game Bar widget has no access to the notes folder
+            get => _isAutoSaveEnabled && !App.IsGameBarWidget;
+            set
+            {
+                _isAutoSaveEnabled = value;
+                OnAutoSaveOptionChanged?.Invoke(null, value);
+                ApplicationSettingsStore.Write(SettingsKey.EditorEnableAutoSaveBool, value);
+            }
+        }
+
         private static bool _isHighlightMisspelledWordsEnabled;
 
         public static bool IsHighlightMisspelledWordsEnabled
@@ -327,6 +342,8 @@ namespace Notepads.Services
 
             InitializeSessionSnapshotSettings();
 
+            InitializeAutoSaveSettings();
+
             InitializeAppOpeningPreferencesSettings();
 
             InitializeAppClosingPreferencesSettings();
@@ -363,8 +380,20 @@ namespace Notepads.Services
                 }
                 else
                 {
-                    _isSessionSnapshotEnabled = false;
+                    _isSessionSnapshotEnabled = true;
                 }
+            }
+        }
+
+        private static void InitializeAutoSaveSettings()
+        {
+            if (ApplicationSettingsStore.Read(SettingsKey.EditorEnableAutoSaveBool) is bool enableAutoSave)
+            {
+                _isAutoSaveEnabled = enableAutoSave;
+            }
+            else
+            {
+                _isAutoSaveEnabled = true;
             }
         }
 
@@ -390,7 +419,7 @@ namespace Notepads.Services
             }
             else
             {
-                _editorDefaultTextWrapping = TextWrapping.NoWrap;
+                _editorDefaultTextWrapping = TextWrapping.Wrap;
             }
         }
 
@@ -414,7 +443,7 @@ namespace Notepads.Services
             }
             else
             {
-                _editorDisplayLineHighlighter = true;
+                _editorDisplayLineHighlighter = false;
             }
 
             if (ApplicationSettingsStore.Read(SettingsKey.EditorDefaultDisplayLineNumbersBool) is bool displayLineNumbers)
@@ -423,7 +452,7 @@ namespace Notepads.Services
             }
             else
             {
-                _displayLineNumbers = true;
+                _displayLineNumbers = false;
             }
         }
 
@@ -541,7 +570,7 @@ namespace Notepads.Services
             }
             else
             {
-                _editorFontFamily = "Consolas";
+                _editorFontFamily = "Segoe UI";
             }
 
             if (ApplicationSettingsStore.Read(SettingsKey.EditorFontSizeInt) is int fontSize)
@@ -550,7 +579,7 @@ namespace Notepads.Services
             }
             else
             {
-                _editorFontSize = 14;
+                _editorFontSize = 15;
             }
 
             if (ApplicationSettingsStore.Read(SettingsKey.EditorFontStyleStr) is string fontStyleStr &&

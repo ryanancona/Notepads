@@ -711,11 +711,29 @@
         public async Task SaveContentToFileAndUpdateEditorStateAsync(StorageFile file)
         {
             if (Mode == TextEditorMode.DiffPreview) CloseSideBySideDiffViewer();
-            TextFile textFile = await SaveContentToFileAsync(file); // Will throw if not succeeded
-            FileModificationState = FileModificationState.Untouched;
-            Init(textFile, file, clearUndoQueue: false, resetText: false);
-            FileSaved?.Invoke(this, EventArgs.Empty);
-            StartCheckingFileStatusPeriodically();
+
+            // Do not let the periodic check mistake our own write for a change made by another app
+            StopCheckingFileStatus();
+
+            try
+            {
+                TextFile textFile = await SaveContentToFileAsync(file); // Will throw if not succeeded
+                FileModificationState = FileModificationState.Untouched;
+
+                // The snapshot must be exactly what was written. Anything typed while the
+                // file was being written is still unsaved, so it must keep the editor modified.
+                LastSavedSnapshot = textFile;
+                var hasNewerText = !string.Equals(textFile.Content, TextEditorCore.GetText());
+                Init(textFile, file, resetLastSavedSnapshot: false, clearUndoQueue: false, isModified: hasNewerText, resetText: false);
+                FileSaved?.Invoke(this, EventArgs.Empty);
+            }
+            finally
+            {
+                if (IsLoaded)
+                {
+                    StartCheckingFileStatusPeriodically();
+                }
+            }
         }
 
         private async Task<TextFile> SaveContentToFileAsync(StorageFile file)

@@ -32,6 +32,7 @@ namespace Notepads.Views.MainPage
             await Dispatcher.CallOnUIThreadAsync(() =>
             {
                 ThemeSettingsService.SetRequestedTheme(RootGrid, Window.Current.Content, ApplicationView.GetForCurrentView().TitleBar);
+                UpdateThemeIndicator();
             });
         }
 

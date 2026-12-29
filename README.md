@@ -1,3 +1,21 @@
+# Creed8 Notepad
+
+A personal fork of [Notepads](https://github.com/0x7c13/Notepads) by Jackie (Jiaqi) Liu, used under the MIT license. What is different:
+
+* **Auto save.** Every tab is saved to its file about a second after you stop typing. New notes go to `Documents\Notes`, or a folder you pick in Settings > Advanced.
+* **Tabs come back.** Open tabs are restored at launch. Ctrl+Shift+T reopens a closed tab.
+* **Creed8 look** in light and dark. The theme menu is at the right end of the status bar.
+* **No usage data.** The upstream analytics are removed, so the privacy and telemetry notes below do not apply to this fork.
+
+**Install (Windows 10 version 1809 or later, 64-bit):**
+
+1. Open the **Actions** tab, pick the latest successful **Build Windows app** run and download **Creed8-Notepad**.
+2. Extract the zip, right-click `Add-AppDevPackage.ps1` and choose **Run with PowerShell**. It asks to trust the certificate of that build and then installs the app.
+
+The upstream README follows.
+
+---
+
 <p align="center">
   <img width="128" align="center" src="src/Notepads/Assets/appicon_ws.gif">
 </p>

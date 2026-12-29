@@ -289,9 +289,39 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid Column="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- Save state: closed teal loop = saved, open amber loop = saving, broken red loop = not saved -->
+                <StackPanel x:Name="SaveStateIndicator"
+                            Orientation="Horizontal"
+                            Background="Transparent"
+                            Padding="8,0,8,0"
+                            IsTapEnabled="True"
+                            ui:FrameworkElementExtensions.Cursor="Hand"
+                            Tapped="SaveStateIndicator_OnTapped">
+                    <Grid Width="15" Height="15" VerticalAlignment="Center">
+                        <Canvas x:Name="SaveStateSavedIcon">
+                            <Ellipse Width="11.6" Height="11.6" Canvas.Left="1.2" Canvas.Top="2.2" StrokeThickness="1.6" Stroke="{ThemeResource SystemControlForegroundAccentBrush}"/>
+                            <Ellipse Width="3.6" Height="3.6" Canvas.Left="5.2" Canvas.Top="1.2" Fill="#38B2AC"/>
+                        </Canvas>
+                        <Canvas x:Name="SaveStateSavingIcon" Visibility="Collapsed">
+                            <Path Data="M 11.92,7.13 A 5,5 0 1 1 7.87,3.08" StrokeThickness="1.6" Stroke="#EF9F27"/>
+                            <Ellipse Width="3.4" Height="3.4" Canvas.Left="10.2" Canvas.Top="5.4" Fill="#EF9F27"/>
+                        </Canvas>
+                        <Canvas x:Name="SaveStateFailedIcon" Visibility="Collapsed">
+                            <Path Data="M 11.92,8.87 A 5,5 0 1 1 6.30,3.05" StrokeThickness="1.6" Stroke="#E24B4A"/>
+                            <Path Data="M 10.4,2.4 L 12.8,4.8" StrokeThickness="1.6" Stroke="#E24B4A"/>
+                        </Canvas>
+                    </Grid>
+                    <TextBlock x:Name="SaveStateText" Style="{StaticResource StatusBarTextBlockStyle}" Padding="6,4,0,4"/>
+                </StackPanel>
                 <Grid x:Name="FileModificationStateIndicator"
+                      Grid.Column="1"
                       Padding="8,5,6,5"
                       IsTapEnabled="True" 
                       ui:FrameworkElementExtensions.Cursor ="Hand"
@@ -680,6 +710,20 @@
                         <FontIcon Glyph="&#xE737;" Foreground="{ThemeResource SystemControlForegroundBaseMediumHighBrush}"/>
                     </Viewbox>
                 </Grid>
+            </Grid>
+            <Grid Column="8"
+                  ui:FrameworkElementExtensions.Cursor="Hand">
+                <TextBlock x:Name="ThemeIndicator" Style="{StaticResource StatusBarTextBlockStyle}"
+                           IsTapEnabled="True"
+                           Tapped="StatusBarComponent_OnTapped">
+                    <TextBlock.ContextFlyout>
+                        <MenuFlyout x:Name="ThemeFlyout" Placement="TopEdgeAlignedRight" Closing="StatusBarFlyout_OnClosing">
+                            <ToggleMenuFlyoutItem x:Name="ThemeLightFlyoutItem" x:Uid="StatusBar_ThemeIndicator_Light" Tag="Light" Click="ThemeFlyoutItem_OnClick"/>
+                            <ToggleMenuFlyoutItem x:Name="ThemeDarkFlyoutItem" x:Uid="StatusBar_ThemeIndicator_Dark" Tag="Dark" Click="ThemeFlyoutItem_OnClick"/>
+                            <ToggleMenuFlyoutItem x:Name="ThemeWindowsFlyoutItem" x:Uid="StatusBar_ThemeIndicator_Windows" Tag="Windows" Click="ThemeFlyoutItem_OnClick"/>
+                        </MenuFlyout>
+                    </TextBlock.ContextFlyout>
+                </TextBlock>
             </Grid>
         </Grid>
 

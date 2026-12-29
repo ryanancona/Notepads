@@ -148,12 +148,35 @@ namespace Notepads.Views.MainPage
 
         private async Task SaveInternalAsync(ITextEditor textEditor, StorageFile file, bool rebuildOpenRecentItems)
         {
-            await NotepadsCore.SaveContentToFileAndUpdateEditorStateAsync(textEditor, file);
+            await _saveSemaphoreSlim.WaitAsync(); // Do not write while auto save is writing
+            try
+            {
+                await NotepadsCore.SaveContentToFileAndUpdateEditorStateAsync(textEditor, file);
+            }
+            finally
+            {
+                _saveSemaphoreSlim.Release();
+            }
+
             var success = MRUService.TryAdd(file); // Remember recently used files
             if (success && rebuildOpenRecentItems)
             {
                 await BuildOpenRecentButtonSubItemsAsync();
             }
+        }
+
+        // Ctrl+S: a new note goes straight to the notes folder. The picker is only shown if that fails.
+        private async Task SaveNowAsync(ITextEditor textEditor)
+        {
+            if (textEditor == null) return;
+
+            if (textEditor.EditingFile == null && AppSettingsService.IsAutoSaveEnabled &&
+                (IsBlankNewNote(textEditor) || await AutoSaveAsync(textEditor)))
+            {
+                return;
+            }
+
+            await SaveAsync(textEditor, saveAs: false, ignoreUnmodifiedDocument: true);
         }
 
         private async Task<bool> SaveAsync(ITextEditor textEditor, bool saveAs, bool ignoreUnmodifiedDocument = false, bool rebuildOpenRecentItems = true)

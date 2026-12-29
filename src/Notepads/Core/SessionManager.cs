@@ -36,6 +36,8 @@ namespace Notepads.Core
         private readonly INotepadsCore _notepadsCore;
         private readonly SemaphoreSlim _semaphoreSlim;
         private readonly ConcurrentDictionary<Guid, TextEditorSessionDataV1> _sessionDataCache;
+        private readonly ConcurrentDictionary<Guid, int> _contentVersions = new ConcurrentDictionary<Guid, int>();
+        private readonly List<TextEditorSessionDataV1> _unrecoveredSessionData = new List<TextEditorSessionDataV1>();
         private string _lastSessionJsonStr;
         private bool _loaded;
         private Timer _timer;
@@ -62,6 +64,7 @@ namespace Notepads.Core
 
             _notepadsCore.TextEditorLoaded += BindEditorContentStateChangeEvent;
             _notepadsCore.TextEditorUnloaded += UnbindEditorContentStateChangeEvent;
+            _notepadsCore.TextEditorSaved += OnTextEditorSaved;
         }
 
         public bool IsBackupEnabled { get; set; }
@@ -117,6 +120,8 @@ namespace Notepads.Core
                 {
                     LoggingService.LogError($"[{nameof(SessionManager)}] Failed to recover TextEditor: {ex.Message}");
                     AnalyticsService.TrackEvent("SessionManager_FailedToRecoverTextEditor", new Dictionary<string, string>() { { "Exception", ex.Message } });
+                    // Keep it in the session, or the next save would delete its backup files
+                    _unrecoveredSessionData.Add(textEditorData);
                     continue;
                 }
 
@@ -176,13 +181,17 @@ namespace Notepads.Core
             // Serialize saves
             await _semaphoreSlim.WaitAsync();
 
-            if (!IsBackupEnabled) return; // Check again after SemaphoreSlim released
+            if (!IsBackupEnabled) // Check again after SemaphoreSlim released
+            {
+                _semaphoreSlim.Release();
+                return;
+            }
 
             Stopwatch stopwatch = Stopwatch.StartNew();
 
             ITextEditor[] textEditors = _notepadsCore.GetAllTextEditors();
 
-            if (textEditors == null || textEditors.Length == 0)
+            if ((textEditors == null || textEditors.Length == 0) && _unrecoveredSessionData.Count == 0)
             {
                 await ClearSessionDataAsync();
                 actionAfterSaving?.Invoke();
@@ -194,13 +203,21 @@ namespace Notepads.Core
 
             NotepadsSessionDataV1 sessionData = new NotepadsSessionDataV1();
 
-            foreach (ITextEditor textEditor in textEditors)
+            sessionData.TextEditors.AddRange(_unrecoveredSessionData);
+
+            bool allTextEditorsBackedUp = true;
+
+            foreach (ITextEditor textEditor in textEditors ?? Array.Empty<ITextEditor>())
             {
                 try
                 {
                     var textEditorSessionData = await GetTextEditorSessionDataAsync(textEditor);
 
-                    if (textEditorSessionData == null) continue;
+                    if (textEditorSessionData == null)
+                    {
+                        allTextEditorsBackedUp = false;
+                        continue;
+                    }
 
                     sessionData.TextEditors.Add(textEditorSessionData);
 
@@ -211,6 +228,7 @@ namespace Notepads.Core
                 }
                 catch (Exception ex)
                 {
+                    allTextEditorsBackedUp = false;
                     LoggingService.LogError($"[{nameof(SessionManager)}] Failed to build TextEditor session data: {ex}");
                     AnalyticsService.TrackEvent("SessionManager_FailedToBuildTextEditorSessionData", new Dictionary<string, string>() { { "Exception", ex.Message } });
                 }
@@ -242,7 +260,8 @@ namespace Notepads.Core
                 return; // Failed to save the session - do not proceed to delete backup files
             }
 
-            if (sessionDataSaved)
+            // If a tab could not be backed up now, its older backup may be the only copy left
+            if (sessionDataSaved && allTextEditorsBackedUp)
             {
                 try
                 {
@@ -286,6 +305,8 @@ namespace Notepads.Core
             }
             else // Text content has been changed or editor has not backed up yet
             {
+                _contentVersions.TryGetValue(textEditor.Id, out var contentVersion);
+
                 textEditorSessionData = await BuildTextEditorSessionDataAsync(textEditor);
 
                 if (textEditorSessionData == null)
@@ -293,7 +314,12 @@ namespace Notepads.Core
                     return null;
                 }
 
-                _sessionDataCache.TryAdd(textEditor.Id, textEditorSessionData);
+                // Only reuse this next time if the text was not changed or saved while it was being backed up
+                _contentVersions.TryGetValue(textEditor.Id, out var latestContentVersion);
+                if (contentVersion == latestContentVersion)
+                {
+                    _sessionDataCache.TryAdd(textEditor.Id, textEditorSessionData);
+                }
             }
 
             return textEditorSessionData;
@@ -549,7 +575,7 @@ namespace Notepads.Core
 
             foreach (var entry in StorageApplicationPermissions.FutureAccessList.Entries)
             {
-                if (!tokens.Contains(entry.Token))
+                if (!tokens.Contains(entry.Token) && entry.Token != NotesFolderService.FolderAccessToken)
                 {
                     tokensToBeDeleted.Add(entry.Token);
                 }
@@ -574,10 +600,17 @@ namespace Notepads.Core
             return textEditorId.ToString("N");
         }
 
+        // Raised for every tab, while the events bound above only cover the tab on screen
+        private void OnTextEditorSaved(object sender, ITextEditor textEditor)
+        {
+            RemoveTextEditorSessionData(textEditor, EventArgs.Empty);
+        }
+
         private void RemoveTextEditorSessionData(object sender, EventArgs e)
         {
             if (sender is ITextEditor textEditor)
             {
+                _contentVersions.AddOrUpdate(textEditor.Id, 1, (id, version) => version + 1);
                 _sessionDataCache.TryRemove(textEditor.Id, out _);
             }
         }
@@ -588,6 +621,7 @@ namespace Notepads.Core
             {
                 _notepadsCore.TextEditorLoaded -= BindEditorContentStateChangeEvent;
                 _notepadsCore.TextEditorUnloaded -= UnbindEditorContentStateChangeEvent;
+                _notepadsCore.TextEditorSaved -= OnTextEditorSaved;
             }
 
             _semaphoreSlim?.Dispose();

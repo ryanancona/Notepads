@@ -709,4 +709,34 @@
     <value>Warning</value>
     <comment>SessionCorruptionErrorDialog: "Title" display text.</comment>
   </data>
+  <data name="AutoSave_State_Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="AutoSave_State_Saving" xml:space="preserve">
+    <value>Saving</value>
+  </data>
+  <data name="AutoSave_State_Failed" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="AutoSave_Error_Failed" xml:space="preserve">
+    <value>This note could not be saved: {0} Trying again shortly. Press Ctrl+Shift+S to save it somewhere else.</value>
+  </data>
+  <data name="AutoSave_Error_FileMissing" xml:space="preserve">
+    <value>This file was moved, renamed or deleted. Press Ctrl+S to save it again.</value>
+  </data>
+  <data name="AutoSave_Error_FileChanged" xml:space="preserve">
+    <value>Another app changed this file. Press Ctrl+S to keep your version, or Ctrl+Shift+R to load the other one.</value>
+  </data>
+  <data name="AutoSave_NotificationMsg_TabClosed" xml:space="preserve">
+    <value>Closed. Press Ctrl+Shift+T to reopen.</value>
+  </data>
+  <data name="StatusBar_ThemeIndicator_Light.Text" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="StatusBar_ThemeIndicator_Dark.Text" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="StatusBar_ThemeIndicator_Windows.Text" xml:space="preserve">
+    <value>Match Windows</value>
+  </data>
 </root>

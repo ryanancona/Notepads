@@ -38,6 +38,7 @@ namespace Notepads.Settings
         internal static string EditorCustomMadeSearchUrlStr = "EditorCustomMadeSearchUrlStr";
         internal static string EditorShowStatusBarBool = "EditorShowStatusBarBool";
         internal static string EditorEnableSessionBackupAndRestoreBool = "EditorEnableSessionBackupAndRestoreBool";
+        internal static string EditorEnableAutoSaveBool = "EditorEnableAutoSaveBool";
         internal static string EditorHighlightMisspelledWordsBool = "EditorHighlightMisspelledWordsBool";
         internal static string EditorDefaultDisplayLineNumbersBool = "EditorDefaultDisplayLineNumbersBool";
         internal static string EditorEnableSmartCopyBool = "EditorEnableSmartCopyBool";

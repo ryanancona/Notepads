@@ -102,6 +102,8 @@ namespace Notepads.Views.MainPage
             // Session backup and restore toggle
             AppSettingsService.OnSessionBackupAndRestoreOptionChanged += OnSessionBackupAndRestoreOptionChanged;
 
+            AppSettingsService.OnAutoSaveOptionChanged += OnAutoSaveOptionChanged;
+
             // Register for printing
             if (PrintManager.IsSupported())
             {
@@ -141,7 +143,8 @@ namespace Notepads.Views.MainPage
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.N, (args) => NotepadsCore.OpenNewTextEditor(_defaultNewFileName)),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.T, (args) => NotepadsCore.OpenNewTextEditor(_defaultNewFileName)),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.O, async (args) => await OpenNewFilesAsync()),
-                new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.S, async (args) => await SaveAsync(NotepadsCore.GetSelectedTextEditor(), saveAs: false, ignoreUnmodifiedDocument: true)),
+                new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.S, async (args) => await SaveNowAsync(NotepadsCore.GetSelectedTextEditor())),
+                new KeyboardCommand<KeyRoutedEventArgs>(true, false, true, VirtualKey.T, async (args) => await ReopenLastClosedFileAsync()),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, true, VirtualKey.S, async (args) => await SaveAsync(NotepadsCore.GetSelectedTextEditor(), saveAs: true)),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.P, async (args) => await PrintAsync(NotepadsCore.GetSelectedTextEditor())),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, true, VirtualKey.P, async (args) => await PrintAllAsync(NotepadsCore.GetAllTextEditors())),
@@ -286,6 +289,8 @@ namespace Notepads.Views.MainPage
                 SessionManager.StartSessionBackup();
             }
 
+            ScheduleAutoSaveForAll(); // Tabs restored with changes that were never saved
+
             await BuildOpenRecentButtonSubItemsAsync();
 
             if (!App.IsGameBarWidget)
@@ -308,6 +313,8 @@ namespace Notepads.Views.MainPage
         {
             var deferral = e.GetDeferral();
 
+            await AutoSaveAllAsync();
+
             if (AppSettingsService.IsSessionSnapshotEnabled)
             {
                 await SessionManager.SaveSessionAsync();
@@ -321,7 +328,7 @@ namespace Notepads.Views.MainPage
             LoggingService.LogInfo($"[{nameof(NotepadsMainPage)}] Executing protocol: {uri}", consoleOnly: true);
         }
 
-        private void CoreWindow_Activated(Windows.UI.Core.CoreWindow sender, Windows.UI.Core.WindowActivatedEventArgs args)
+        private async void CoreWindow_Activated(Windows.UI.Core.CoreWindow sender, Windows.UI.Core.WindowActivatedEventArgs args)
         {
             if (args.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.Deactivated)
             {
@@ -330,6 +337,14 @@ namespace Notepads.Views.MainPage
                 if (AppSettingsService.IsSessionSnapshotEnabled)
                 {
                     SessionManager.StopSessionBackup();
+                }
+
+                // Nothing is saved on a timer while another window is active, so save now
+                await AutoSaveAllAsync();
+                NotepadsCore.GetSelectedTextEditor()?.StopCheckingFileStatus(); // Saving starts it again
+                if (AppSettingsService.IsSessionSnapshotEnabled)
+                {
+                    await SessionManager.SaveSessionAsync();
                 }
             }
             else if (args.WindowActivationState == Windows.UI.Core.CoreWindowActivationState.PointerActivated ||
@@ -372,6 +387,8 @@ namespace Notepads.Views.MainPage
         private async void MainPage_CloseRequested(object sender, Windows.UI.Core.Preview.SystemNavigationCloseRequestedPreviewEventArgs e)
         {
             var deferral = e.GetDeferral();
+
+            await AutoSaveAllAsync();
 
             if (AppSettingsService.IsSessionSnapshotEnabled)
             {
@@ -486,6 +503,8 @@ namespace Notepads.Views.MainPage
 
         private void OnTextEditorLoaded(object sender, ITextEditor textEditor)
         {
+            BindAutoSave(textEditor);
+
             if (NotepadsCore.GetSelectedTextEditor() == textEditor)
             {
                 SetupStatusBar(textEditor);
@@ -497,12 +516,15 @@ namespace Notepads.Views.MainPage
         {
             if (NotepadsCore.GetNumberOfOpenedTextEditors() == 0)
             {
+                bool isExiting = _lastTabMovedToAnotherInstance || AppSettingsService.ExitWhenLastTabClosed;
+
                 if (AppSettingsService.IsSessionSnapshotEnabled)
                 {
-                    await SessionManager.SaveSessionAsync(() => { SessionManager.IsBackupEnabled = false; });
+                    // Keep backing up if the window stays open with a new tab
+                    await SessionManager.SaveSessionAsync(() => { if (isExiting) SessionManager.IsBackupEnabled = false; });
                 }
 
-                if (_lastTabMovedToAnotherInstance || AppSettingsService.ExitWhenLastTabClosed)
+                if (isExiting)
                 {
                     if (!await ApplicationView.GetForCurrentView().TryConsolidateAsync())
                     {
@@ -538,7 +560,11 @@ namespace Notepads.Views.MainPage
             {
                 SetupStatusBar(textEditor);
             }
-            NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("TextEditor_NotificationMsg_FileSaved"), 1500);
+
+            if (_autoSavingTextEditor != textEditor)
+            {
+                NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("TextEditor_NotificationMsg_FileSaved"), 1500);
+            }
         }
 
         private void OnTextEditorMovedToAnotherAppInstance(object sender, ITextEditor textEditor)
@@ -552,6 +578,20 @@ namespace Notepads.Views.MainPage
 
         private async void OnTextEditorClosing(object sender, ITextEditor textEditor)
         {
+            if (AppSettingsService.IsAutoSaveEnabled && textEditor.IsModified)
+            {
+                await AutoSaveAsync(textEditor, isClosing: true);
+
+                if (!NotepadsCore.GetAllTextEditors().Contains(textEditor)) return; // Closed while saving
+
+                if (IsBlankNewNote(textEditor))
+                {
+                    ForgetTextEditor(textEditor);
+                    NotepadsCore.DeleteTextEditor(textEditor);
+                    return;
+                }
+            }
+
             if (!AppSettingsService.ExitWhenLastTabClosed &&
                 NotepadsCore.GetNumberOfOpenedTextEditors() == 1 &&
                 textEditor.IsModified == false &&
@@ -562,6 +602,7 @@ namespace Notepads.Views.MainPage
             }
             else if (!textEditor.IsModified)
             {
+                ForgetTextEditor(textEditor);
                 NotepadsCore.DeleteTextEditor(textEditor);
             }
             else // Remind user to save uncommitted changes
