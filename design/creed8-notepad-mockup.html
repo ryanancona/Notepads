@@ -6,23 +6,24 @@
 <title>Creed8 notepad mockup</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light;--teal:#2C7A7B;--teal2:#38B2AC;--coral:#FF6B6B;--ink:#2D2D2D;--soft:#5A6268;--label:#8A9299;--bg:#F8F9FA;--line:#E2E6E8;--bad:#EF9F27;--broken:#E24B4A;--tint:rgba(56,178,172,.12)}
+:root{color-scheme:light;--teal:#2C7A7B;--teal2:#38B2AC;--coral:#FF6B6B;--ink:#2D2D2D;--soft:#5A6268;--label:#8A9299;--bg:#F8F9FA;--line:#E2E6E8;--bad:#EF9F27;--broken:#E24B4A;--tint:rgba(56,178,172,.12);--card:#fff;--desk:#E2E6E8;--dark:#2D2D2D;--shade:rgba(45,45,45,.16)}
+:root.dark{color-scheme:dark;--teal:#38B2AC;--ink:#F0F2F3;--soft:#B3BBBF;--label:#4A4F51;--bg:#242627;--line:#43484A;--tint:rgba(56,178,172,.16);--card:#2D2D2D;--desk:#191B1C;--shade:rgba(0,0,0,.4)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--line);color:var(--ink);font:400 14px/1.5 Inter,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding:20px;gap:12px}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 14px/1.5 Inter,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding:20px;gap:12px}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;border-radius:8px;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 svg{display:block;flex:none}
-.win{flex:1;min-height:0;background:var(--bg);display:grid;grid-template:44px minmax(0,1fr) 32px/248px minmax(0,1fr);box-shadow:0 12px 36px rgba(45,45,45,.16);position:relative;overflow:hidden;border:.5px solid var(--label)}
+.win{flex:1;min-height:0;background:var(--bg);display:grid;grid-template:44px minmax(0,1fr) 32px/248px minmax(0,1fr);box-shadow:0 12px 36px var(--shade);position:relative;overflow:hidden;border:.5px solid var(--label)}
 .win.noside{grid-template-columns:0 minmax(0,1fr)}
 .bar{grid-column:1/-1;display:flex;align-items:stretch;border-bottom:.5px solid var(--line)}
 .ico{width:44px;display:grid;place-items:center;border-radius:0;color:var(--soft)}
 .ico:hover{background:var(--tint);color:var(--teal)}
 #tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
 .tab{display:flex;align-items:center;width:190px;flex:0 1 190px;min-width:104px;border-top:2px solid transparent;color:var(--soft)}
-.tab.on{background:#fff;color:var(--ink);border-top-color:var(--teal);font-weight:500}
-.tab:not(.on):hover{background:#fff}
+.tab.on{background:var(--card);color:var(--ink);border-top-color:var(--teal);font-weight:500}
+.tab:not(.on):hover{background:var(--card)}
 .tab .nm{flex:1;display:flex;gap:8px;align-items:center;height:100%;padding-left:12px;text-align:left}
 .tab .nm span,.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab .x{width:28px;height:28px;margin-right:5px;display:grid;place-items:center;color:var(--soft)}
@@ -31,40 +32,43 @@ svg{display:block;flex:none}
 .wc{display:flex;color:var(--soft)}.wc i{width:42px;display:grid;place-items:center}
 .side{grid-row:2;overflow:hidden;border-right:.5px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
 .top{padding:14px 14px 6px;display:grid;gap:8px;width:247px}
-.cta{background:var(--coral);height:38px;font-weight:600;border-radius:10px}
+.cta{background:var(--coral);color:var(--dark);height:38px;font-weight:600;border-radius:10px}
 .cta:hover{filter:brightness(.96)}
-.today{height:36px;border:.5px solid var(--teal);color:var(--teal);font-weight:500;border-radius:10px;background:#fff}
+.today{height:36px;border:.5px solid var(--teal);color:var(--teal);font-weight:500;border-radius:10px;background:var(--card)}
 .today:hover{background:var(--tint)}
-.field{background:#fff;border:.5px solid var(--line);border-radius:10px;height:36px;padding:0 12px;width:100%}
+.field{background:var(--card);border:.5px solid var(--line);border-radius:10px;height:36px;padding:0 12px;width:100%}
 .field::placeholder{color:var(--soft)}
 #list{overflow-y:auto;flex:1;padding:4px 8px 14px;width:247px}
 h2{font:500 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:14px 8px 4px}
 .row{display:flex;align-items:center;border-radius:10px}
-.row:hover{background:#fff}.row.on{background:var(--tint)}
+.row:hover{background:var(--card)}.row.on{background:var(--tint)}
 .row .open{flex:1;text-align:left;padding:7px 8px;border-radius:10px}
 .row b{display:block;font-weight:500}.row small{display:block;color:var(--soft);font-size:12px}
 .act{display:none;padding:4px 7px;font-size:12px;color:var(--teal);font-weight:500}
 .row:hover .act,.row:focus-within .act,.trash .act{display:block}
 .empty{color:var(--soft);padding:8px}
-.ed{overflow:hidden;grid-row:2;grid-column:2;background:#fff;position:relative;display:flex;flex-direction:column}
+.ed{overflow:hidden;grid-row:2;grid-column:2;background:var(--card);position:relative;display:flex;flex-direction:column}
 #title{border:0;background:none;font:700 24px/1.3 Manrope,sans-serif;padding:26px 40px 0;width:100%;max-width:860px;outline-offset:-6px}
 #date{padding:2px 40px 0;color:var(--soft);font-size:12.5px}
 #text{flex:1;border:0;outline:0;resize:none;background:none;padding:18px 40px 40px;line-height:1.7;width:100%;font-size:15px;position:relative;caret-color:var(--teal)}
 #text::selection{background:rgba(56,178,172,.35)}
 .orbit{position:absolute;right:-90px;bottom:-90px;pointer-events:none}
-.find{position:absolute;right:18px;top:12px;z-index:3;background:#fff;border:.5px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(45,45,45,.12);padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;width:min(390px,calc(100% - 36px));align-items:center}
+.find{position:absolute;right:18px;top:12px;z-index:3;background:var(--card);border:.5px solid var(--line);border-radius:12px;box-shadow:0 6px 20px var(--shade);padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;width:min(390px,calc(100% - 36px));align-items:center}
 .find button{height:34px;padding:0 10px;color:var(--teal);font-weight:500}.find button:hover{background:var(--tint)}
 #hits{color:var(--soft);font-size:12px;grid-column:1/-1;padding-left:4px}
 .stat{grid-column:1/-1;display:flex;align-items:center;border-top:.5px solid var(--line);font-size:12px;color:var(--soft);padding:0 6px;white-space:nowrap}
 .stat button,.stat span{padding:5px 9px;border-radius:6px}.stat button:hover{background:var(--tint);color:var(--teal)}
 #state{display:flex;gap:7px;align-items:center;color:var(--ink);font-weight:500}
 #path{flex:1;overflow:hidden;text-overflow:ellipsis}
-.toast{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:5;white-space:nowrap}
+.toast{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);background:#2D2D2D;border:.5px solid var(--label);color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:5;white-space:nowrap}
 .toast button{color:#fff;text-decoration:underline;padding:5px 9px}
 .note{color:var(--soft);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .note button{color:var(--teal);font-weight:500;text-decoration:underline;padding:4px 0}
+.menu{position:absolute;right:8px;bottom:38px;z-index:6;background:var(--card);border:.5px solid var(--line);border-radius:12px;box-shadow:0 6px 20px var(--shade);padding:6px;width:190px}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;height:36px;padding:0 10px}.menu button:hover{background:var(--tint)}
+.menu i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--soft)}.menu [aria-checked=true] i{border:4px solid var(--teal)}
 [hidden]{display:none!important}
-@media(max-width:720px){body{padding:10px}.win,.win.noside{grid-template-columns:0 minmax(0,1fr)}.win:not(.noside) .side{position:absolute;top:44px;bottom:32px;left:0;width:248px;z-index:4;box-shadow:8px 0 24px rgba(45,45,45,.14)}.wc,.opt{display:none}#title,#date,#text{padding-left:20px;padding-right:20px}.tab{min-width:112px}}
+@media(max-width:720px){body{padding:10px}.win,.win.noside{grid-template-columns:0 minmax(0,1fr)}.win:not(.noside) .side{position:absolute;top:0;bottom:0;left:0;width:248px;z-index:4;box-shadow:8px 0 24px var(--shade)}.wc,.opt,#pos{display:none}#title,#date,#text{padding-left:20px;padding-right:20px}.tab{min-width:112px}}
 </style>
 </head>
 <body>
@@ -81,12 +85,13 @@ h2{font:500 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;
     <div id="list"></div>
   </aside>
   <section class="ed">
-    <svg class="orbit" width="360" height="360" fill="none" stroke="#2C7A7B" aria-hidden="true"><circle cx="180" cy="180" r="7" fill="#38B2AC" stroke="none" opacity=".35"/><circle cx="180" cy="180" r="45" stroke-width="2" opacity=".2"/><circle cx="180" cy="180" r="95" stroke-width="1.4" opacity=".12"/><circle cx="180" cy="180" r="155" opacity=".07"/></svg>
+    <svg class="orbit" width="360" height="360" fill="none" stroke="var(--teal)" aria-hidden="true"><circle cx="180" cy="180" r="7" fill="#38B2AC" stroke="none" opacity=".35"/><circle cx="180" cy="180" r="45" stroke-width="2" opacity=".2"/><circle cx="180" cy="180" r="95" stroke-width="1.4" opacity=".12"/><circle cx="180" cy="180" r="155" opacity=".07"/></svg>
     <div class="find" id="find" hidden><input class="field" id="q" placeholder="Find" aria-label="Find"><button id="prev">Prev</button><button id="next">Next</button><button id="fx">Close</button><input class="field" id="r" placeholder="Replace with" aria-label="Replace with"><button id="rep">Replace</button><button id="all" style="grid-column:3/-1">Replace all</button><div id="hits" aria-live="polite"></div></div>
     <input id="title" aria-label="Note name" spellcheck="false"><div id="date"></div>
     <textarea id="text" aria-label="Note" placeholder="Start typing. It saves by itself."></textarea>
   </section>
-  <footer class="stat"><button id="state" aria-live="polite"></button><span id="path"></span><button id="findb">Find</button><span id="pos"></span><span class="opt" id="words"></span><button class="opt" id="wrap">Wrap on</button><button class="opt" id="zoom" title="Reset zoom">100%</button></footer>
+  <footer class="stat"><button id="state" aria-live="polite"></button><span id="path"></span><button id="findb">Find</button><span id="pos"></span><span class="opt" id="words"></span><button class="opt" id="wrap">Wrap on</button><button class="opt" id="zoom" title="Reset zoom">100%</button><button id="theme" aria-haspopup="menu" aria-expanded="false">Light</button></footer>
+  <div class="menu" id="menu" role="menu" aria-label="Theme" hidden><button role="menuitemradio" data-m="light"><i></i>Light</button><button role="menuitemradio" data-m="dark"><i></i>Dark</button><button role="menuitemradio" data-m="auto"><i></i>Match Windows</button></div>
   <div class="toast" id="toast" role="status" hidden><span id="tm"></span><button id="ta"></button></div>
 </main>
 <div class="note"><span>Mockup with sample notes. Type, close and reopen anything; refreshing resets it.</span><button id="fail">Show a failed save</button></div>
@@ -94,7 +99,7 @@ h2{font:500 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;
 {
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const node={
- saved:'<circle cx="7" cy="8" r="5" stroke="#2C7A7B" stroke-width="1.6"/><circle cx="7" cy="3" r="1.8" fill="#38B2AC"/>',
+ saved:'<circle cx="7" cy="8" r="5" stroke="var(--teal)" stroke-width="1.6"/><circle cx="7" cy="3" r="1.8" fill="#38B2AC"/>',
  saving:'<circle cx="7" cy="8" r="5" stroke="#EF9F27" stroke-width="1.6" stroke-dasharray="25.1 6.3" transform="rotate(-20 7 8)"/><circle cx="11.7" cy="6.3" r="1.7" fill="#EF9F27"/>',
  failed:'<circle cx="7" cy="8" r="5" stroke="#E24B4A" stroke-width="1.6" stroke-dasharray="22 9.4"/><path d="M12.4 4.6l1.5-2.2" stroke="#E24B4A" stroke-width="1.6"/>'};
 const icon=s=>`<svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">${node[s]}</svg>`;
@@ -155,7 +160,15 @@ $('q').onkeydown=e=>{if(e.key==='Enter')go(e.shiftKey?-1:1)};
 const put=(s,e,v)=>{$('text').setRangeText(v,s,e,'end');$('text').oninput()};
 $('rep').onclick=()=>{const x=$('text');if($('q').value&&x.value.slice(x.selectionStart,x.selectionEnd).toLowerCase()===$('q').value.toLowerCase())put(x.selectionStart,x.selectionEnd,$('r').value);go(1)};
 $('all').onclick=()=>{const l=$('q').value.length,a=spots().reverse();a.forEach(k=>$('text').setRangeText($('r').value,k,k+l));if(a.length){$('text').oninput();$('hits').textContent=`${a.length} replaced`}};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('find').hidden)return fclose();
+const mq=matchMedia('(prefers-color-scheme:dark)');let mode='light';try{mode=localStorage.getItem('np-theme')||mode}catch{}
+const menu=v=>{$('menu').hidden=!v;$('theme').setAttribute('aria-expanded',v)};
+function theme(){document.documentElement.classList.toggle('dark',mode==='dark'||mode==='auto'&&mq.matches);$('theme').textContent={light:'Light',dark:'Dark',auto:'Match Windows'}[mode];document.querySelectorAll('#menu button').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===mode))}
+mq.onchange=theme;theme();
+$('theme').onclick=()=>{menu($('menu').hidden);if(!$('menu').hidden)document.querySelector('#menu [aria-checked=true]').focus()};
+$('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('np-theme',mode)}catch{}theme();menu(false);$('theme').focus()};
+addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#theme'))menu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);return $('theme').focus()}
+ if(e.key==='Escape'&&!$('find').hidden)return fclose();
  if(e.key==='F5'&&document.activeElement===$('text')){e.preventDefault();const x=$('text');put(x.selectionStart,x.selectionEnd,new Date().toLocaleString());return}
  if(!e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();let hit=true;
  if(k==='f'||k==='h')fopen();else if(k==='s')save(get(cur));else if(k==='n'||k==='t')fresh();else if(k==='w')shut(cur);
