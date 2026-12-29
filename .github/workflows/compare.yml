@@ -4,6 +4,7 @@ on:
     branches: [menu-compare]
 permissions:
   contents: write
+  actions: read
 jobs:
   compare:
     runs-on: windows-2022

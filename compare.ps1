@@ -37,19 +37,31 @@ $b = Get-ChildItem up -Filter *.msixbundle | Select-Object -First 1
 Note "Upstream: $($b.Name)"
 $store = New-Object System.Security.Cryptography.X509Certificates.X509Store 'TrustedPeople','LocalMachine'
 $store.Open('ReadWrite'); $store.Add((Get-AuthenticodeSignature $b.FullName).SignerCertificate); $store.Close()
-Add-AppxPackage $b.FullName 2>&1 | ForEach-Object { Note "$_" }
-$pkg = Get-AppxPackage | Where-Object Name -match 'Notepads' | Select-Object -First 1
+$run = gh run list --repo $env:GITHUB_REPOSITORY --branch creed8-notepad --workflow build.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId'
+gh run download $run --repo $env:GITHUB_REPOSITORY --name Creed8-Notepad --dir ours
+$deps = (Get-ChildItem ours -Recurse -Include *.appx, *.msix | Where-Object FullName -match '\\Dependencies\\x64\\').FullName
+Import-Certificate (Get-ChildItem ours -Recurse -Filter *.cer | Select-Object -First 1).FullName -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+$ours = (Get-ChildItem ours -Recurse -Include *.msixbundle, *.appxbundle | Select-Object -First 1).FullName
+function Try-Menus($file, $label) {
+Add-AppxPackage $file -DependencyPath $deps 2>&1 | ForEach-Object { Note "$_" }
+$pkg = Get-AppxPackage | Where-Object Name -match 'Notepad' | Where-Object Name -notmatch 'Microsoft' | Select-Object -First 1
 Note "Installed: $($pkg.PackageFullName)"
 Start-Process explorer.exe "shell:AppsFolder\$($pkg.PackageFamilyName)!App"; Start-Sleep 10
 (Window).SetFocus()
 function Tabs { (Window).FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::ControlTypeProperty), ([System.Windows.Automation.ControlType]::ListItem))).Count }
-Shot 'a-start'; Note "Tabs $(Tabs)"
-Click (Find 'MainMenuButton'); Click (Find 'MenuCreateNewButton'); Shot 'b-after-click'
-Note "Upstream, plain click: tabs $(Tabs)"
+Shot "$label-a"; Note "Tabs $(Tabs)"
+Click (Find 'MainMenuButton'); Click (Find 'MenuCreateNewButton'); Shot "$label-b"
+Note "$label, plain click: tabs $(Tabs)"
 Keys '{ESC}'
 Click (Find 'MainMenuButton')
 $r = (Find 'MenuCreateNewButton').Current.BoundingRectangle
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point ([int]($r.X + 40)), ([int]($r.Y + 12)); Start-Sleep 1
 foreach ($i in 1..4) { [Mouse]::mouse_event(1, 2, 0, 0, 0); Start-Sleep -Milliseconds 80 }
 [Mouse]::mouse_event(2,0,0,0,0); Start-Sleep -Milliseconds 90; [Mouse]::mouse_event(4,0,0,0,0); Start-Sleep 2
-Note "Upstream, click after real movement: tabs $(Tabs)"; Shot 'c-after-move'
+Note "$label, click after real movement: tabs $(Tabs)"; Shot "$label-c"
+
+(Window).GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close(); Start-Sleep 3
+Remove-AppxPackage $pkg.PackageFullName; Start-Sleep 2
+}
+Try-Menus $b.FullName 'original'
+Try-Menus $ours 'creed8'
