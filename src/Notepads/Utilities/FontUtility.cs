@@ -117,6 +117,16 @@ namespace Notepads.Utilities
             {nameof(FontWeights.ExtraBlack), FontWeights.ExtraBlack.Weight}
         };
 
+        /// <summary>
+        /// Comes with the app, so it does not have to be installed in Windows
+        /// </summary>
+        public const string BundledFont = "Inter";
+
+        public static FontFamily CreateFontFamily(string name)
+        {
+            return new FontFamily(name == BundledFont ? "ms-appx:///Assets/Fonts/Inter-Regular.ttf#Inter" : name);
+        }
+
         public static bool IsMonospacedFont(FontFamily font)
         {
             var tb1 = new TextBlock { Text = "(!aiZ%#BIm,. ~`", FontFamily = font };
@@ -140,7 +150,7 @@ namespace Notepads.Utilities
             try
             {
                 var systemFonts = Microsoft.Graphics.Canvas.Text.CanvasTextFormat.GetSystemFontFamilies(ApplicationLanguages.Languages);
-                return systemFonts.Where(font => !SymbolFonts.Contains(font)).OrderBy(font => font).ToArray();
+                return systemFonts.Append(BundledFont).Distinct().Where(font => !SymbolFonts.Contains(font)).OrderBy(font => font).ToArray();
             }
             catch (Exception ex)
             {
@@ -148,7 +158,7 @@ namespace Notepads.Utilities
                 {
                     { "Exception", ex.ToString() }
                 });
-                return DefaultFonts.Where(font => !SymbolFonts.Contains(font)).OrderBy(font => font).ToArray();
+                return DefaultFonts.Append(BundledFont).Where(font => !SymbolFonts.Contains(font)).OrderBy(font => font).ToArray();
             }
         }
     }

@@ -739,4 +739,52 @@
   <data name="StatusBar_ThemeIndicator_Windows.Text" xml:space="preserve">
     <value>Match Windows</value>
   </data>
+  <data name="NotesPanel_NewNote.Content" xml:space="preserve">
+    <value>New note</value>
+  </data>
+  <data name="NotesPanel_Today.Content" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="NotesPanel_Search.PlaceholderText" xml:space="preserve">
+    <value>Search all notes</value>
+  </data>
+  <data name="NotesPanel_PinnedTitle.Text" xml:space="preserve">
+    <value>PINNED</value>
+  </data>
+  <data name="NotesPanel_RecentTitle.Text" xml:space="preserve">
+    <value>NOTES</value>
+  </data>
+  <data name="NotesPanel_TrashedTitle.Text" xml:space="preserve">
+    <value>TRASH</value>
+  </data>
+  <data name="NotesPanel_Pin" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="NotesPanel_Unpin" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="NotesPanel_Delete.Content" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="NotesPanel_Restore.Content" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="NotesPanel_EmptyNote" xml:space="preserve">
+    <value>Empty note</value>
+  </data>
+  <data name="NotesPanel_NoMatches" xml:space="preserve">
+    <value>No notes match that search.</value>
+  </data>
+  <data name="NotesPanel_NoNotes" xml:space="preserve">
+    <value>Your notes show up here once you start typing.</value>
+  </data>
+  <data name="NotesPanel_NotificationMsg_Trashed" xml:space="preserve">
+    <value>Moved to trash</value>
+  </data>
+  <data name="NotesPanel_ToggleButton.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Show or hide notes list</value>
+  </data>
+  <data name="NoteTitleBox.[using:Windows.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Note name</value>
+  </data>
 </root>

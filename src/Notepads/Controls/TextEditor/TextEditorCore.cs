@@ -120,7 +120,7 @@ namespace Notepads.Controls.TextEditor
         {
             IsSpellCheckEnabled = AppSettingsService.IsHighlightMisspelledWordsEnabled;
             TextWrapping = AppSettingsService.EditorDefaultTextWrapping;
-            FontFamily = new FontFamily(AppSettingsService.EditorFontFamily);
+            FontFamily = FontUtility.CreateFontFamily(AppSettingsService.EditorFontFamily);
             FontSize = AppSettingsService.EditorFontSize;
             FontStyle = AppSettingsService.EditorFontStyle;
             FontWeight = AppSettingsService.EditorFontWeight;
@@ -740,7 +740,7 @@ namespace Notepads.Controls.TextEditor
         {
             Document.DefaultTabStop = (float)FontUtility.GetTextSize(font, fontSize, "text").Width;
             var format = Document.GetDefaultParagraphFormat();
-            format.SetLineSpacing(LineSpacingRule.Exactly, (float)fontSize);
+            format.SetLineSpacing(LineSpacingRule.Exactly, (float)(fontSize * 1.25)); // In points, so about 1.7 times the font size
             Document.SetDefaultParagraphFormat(format);
         }
 

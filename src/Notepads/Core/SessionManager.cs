@@ -65,6 +65,7 @@ namespace Notepads.Core
             _notepadsCore.TextEditorLoaded += BindEditorContentStateChangeEvent;
             _notepadsCore.TextEditorUnloaded += UnbindEditorContentStateChangeEvent;
             _notepadsCore.TextEditorSaved += OnTextEditorSaved;
+            _notepadsCore.TextEditorRenamed += OnTextEditorSaved;
         }
 
         public bool IsBackupEnabled { get; set; }
@@ -575,7 +576,7 @@ namespace Notepads.Core
 
             foreach (var entry in StorageApplicationPermissions.FutureAccessList.Entries)
             {
-                if (!tokens.Contains(entry.Token) && entry.Token != NotesFolderService.FolderAccessToken)
+                if (!tokens.Contains(entry.Token) && !NotesFolderService.IsNotesFolderToken(entry.Token))
                 {
                     tokensToBeDeleted.Add(entry.Token);
                 }
@@ -622,6 +623,7 @@ namespace Notepads.Core
                 _notepadsCore.TextEditorLoaded -= BindEditorContentStateChangeEvent;
                 _notepadsCore.TextEditorUnloaded -= UnbindEditorContentStateChangeEvent;
                 _notepadsCore.TextEditorSaved -= OnTextEditorSaved;
+                _notepadsCore.TextEditorRenamed -= OnTextEditorSaved;
             }
 
             _semaphoreSlim?.Dispose();

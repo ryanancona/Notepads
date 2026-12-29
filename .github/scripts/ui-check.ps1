@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 $log = Join-Path $OutDir 'result.txt'
-function Note($text) { $text | Tee-Object -FilePath $log -Append }
+function Note($text) { Write-Host $text; Add-Content -Path $log -Value $text -Encoding UTF8 }
 function Shot($name) {
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
@@ -48,7 +48,12 @@ try {
   Check 'installs' ($null -ne $pkg)
 
   $notes = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Notes'
+  # A note where the first version saved it
+  $old = Join-Path (Split-Path $notes) "$($pkg.PackageFamilyName)!App\Notes"
+  New-Item -ItemType Directory -Force $old | Out-Null
+  Set-Content "$old\Old note.txt" 'Saved by the first version'
   Start-App
+  Check 'moves notes of the first version' (Test-Path "$notes\Old note.txt")
   Check 'window opens' ($null -ne (Window))
   Shot '1-first-launch'
   Keys 'Reply to the hosting question{ENTER}Finish the homepage review' 4

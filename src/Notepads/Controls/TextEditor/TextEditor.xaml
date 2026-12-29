@@ -92,10 +92,23 @@
                 <ColumnDefinition x:Name="SplitPanelColumnDefinition" Width="0"/>
             </Grid.ColumnDefinitions>
             <Grid>
+                <!-- Orbit motif, fading outward from the corner -->
+                <Canvas Width="270" Height="270"
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        IsHitTestVisible="False"
+                        AutomationProperties.AccessibilityView="Raw">
+                    <Canvas.Clip>
+                        <RectangleGeometry Rect="0,0,270,270"/>
+                    </Canvas.Clip>
+                    <Ellipse Width="14" Height="14" Canvas.Left="173" Canvas.Top="173" Fill="#38B2AC" Opacity="0.35"/>
+                    <Ellipse Width="90" Height="90" Canvas.Left="135" Canvas.Top="135" StrokeThickness="2" Stroke="{ThemeResource Creed8TealBrush}" Opacity="0.2"/>
+                    <Ellipse Width="190" Height="190" Canvas.Left="85" Canvas.Top="85" StrokeThickness="1.4" Stroke="{ThemeResource Creed8TealBrush}" Opacity="0.12"/>
+                    <Ellipse Width="310" Height="310" Canvas.Left="25" Canvas.Top="25" StrokeThickness="1" Stroke="{ThemeResource Creed8TealBrush}" Opacity="0.08"/>
+                </Canvas>
                 <textEditor:TextEditorCore x:Name="TextEditorCore" 
                                            Style="{StaticResource TextEditorCore}" 
                                            Grid.Column="0"
-                                           Padding="14, 12, 14, 12"/>
+                                           Padding="40, 14, 40, 24"/>
                 <controls:InAppNotification x:Name="FindAndReplacePlaceholder"
                                             x:Load="false"
                                             Padding="0"

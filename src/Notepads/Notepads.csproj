@@ -179,6 +179,14 @@
     <Compile Include="Extensions\ScrollViewerExtensions.cs" />
     <Compile Include="Services\AnalyticsService.cs" />
     <Compile Include="Services\NotesFolderService.cs" />
+    <Compile Include="Models\NoteItem.cs" />
+    <Compile Include="Views\MainPage\NotepadsMainPage.Notes.cs" />
+    <Compile Include="Controls\NotesPanel\NoteListItem.xaml.cs">
+      <DependentUpon>NoteListItem.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\NotesPanel\NotesPanel.xaml.cs">
+      <DependentUpon>NotesPanel.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\MainPage\NotepadsMainPage.AutoSave.cs" />
     <Compile Include="Utilities\FutureAccessListUtility.cs" />
     <Compile Include="Utilities\LanguageUtility.cs" />
@@ -288,6 +296,7 @@
     <Content Include="Properties\Default.rd.xml" />
     <Content Include="Resource\MiddleClickScrolling-CursorType.res" />
     <Content Include="Resource\Text Document.txt" />
+    <Content Include="Assets\Fonts\*" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Release'">
     <Content Include="Assets\**\*$(DevLabel).png">
@@ -306,6 +315,18 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Page Include="Controls\NotesPanel\NoteListItem.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Controls\NotesPanel\NotesPanel.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Resource\Creed8Style.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Controls\FindAndReplace\FindAndReplaceControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

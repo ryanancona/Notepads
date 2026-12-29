@@ -11,6 +11,7 @@ namespace Notepads.Controls.TextEditor
     using Windows.UI.Xaml.Media;
     using Notepads.Extensions;
     using Notepads.Services;
+    using Notepads.Utilities;
 
     public partial class TextEditorCore
     {
@@ -46,7 +47,7 @@ namespace Notepads.Controls.TextEditor
         {
             await Dispatcher.CallOnUIThreadAsync(() =>
             {
-                FontFamily = new FontFamily(fontFamily);
+                FontFamily = FontUtility.CreateFontFamily(fontFamily);
                 SetDefaultTabStopAndLineSpacing(FontFamily, FontSize);
             });
         }

@@ -14,6 +14,10 @@ namespace Notepads.Settings
         internal static string ExitWhenLastTabClosed = "ExitWhenLastTabClosed";
         internal static string AlwaysOpenNewWindowBool = "AlwaysOpenNewWindowBool";
 
+        // Notes related
+        internal static string PinnedNotesStr = "PinnedNotesStr";
+        internal static string ShowNotesPanelBool = "ShowNotesPanelBool";
+
         // Theme related
         internal static string RequestedThemeStr = "RequestedThemeStr";
         internal static string UseWindowsThemeBool = "UseWindowsThemeBool";

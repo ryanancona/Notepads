@@ -570,7 +570,7 @@ namespace Notepads.Services
             }
             else
             {
-                _editorFontFamily = "Segoe UI";
+                _editorFontFamily = "Inter";
             }
 
             if (ApplicationSettingsStore.Read(SettingsKey.EditorFontSizeInt) is int fontSize)

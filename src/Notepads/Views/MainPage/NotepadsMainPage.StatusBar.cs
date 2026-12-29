@@ -36,6 +36,7 @@ namespace Notepads.Views.MainPage
         {
             if (textEditor == null) return;
             UpdateApplicationTitle(textEditor);
+            UpdateNoteHeader(textEditor);
             UpdateFileModificationStateIndicator(textEditor);
             UpdatePathIndicator(textEditor);
             UpdateEditorModificationIndicator(textEditor);

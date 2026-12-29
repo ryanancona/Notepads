@@ -20,6 +20,7 @@
 
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Notepads.Controls/Themes/Generic.xaml" />
+                <ResourceDictionary Source="Resource/Creed8Style.xaml" />
                 <ResourceDictionary Source="Controls/TextEditor/TextEditorCore.xaml" />
                 <ResourceDictionary Source="Controls/FindAndReplace/FindAndReplacePlaceholder.xaml"></ResourceDictionary>
                 <ResourceDictionary Source="Resource/DismissButtonStyle.xaml"></ResourceDictionary>
@@ -33,6 +34,8 @@
                 <ResourceDictionary Source="Resource/CustomAppBarButtonStyle.xaml"></ResourceDictionary>
                 <ResourceDictionary Source="Resource/CustomCheckBoxStyle.xaml"></ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
+
+            <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Inter-Regular.ttf#Inter</FontFamily>
 
             <Style x:Key="CompactSubtitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
                 <Setter Property="FontSize" Value="18"/>

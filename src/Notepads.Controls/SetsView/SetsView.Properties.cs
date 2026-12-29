@@ -13,6 +13,21 @@ namespace Notepads.Controls
     public partial class SetsView
     {
         /// <summary>
+        /// Gets or sets the space around the selected set's content, for panels placed next to it.
+        /// </summary>
+        public Thickness ContentMargin
+        {
+            get => (Thickness)GetValue(ContentMarginProperty);
+            set => SetValue(ContentMarginProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="ContentMargin"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty ContentMarginProperty =
+            DependencyProperty.Register(nameof(ContentMargin), typeof(Thickness), typeof(SetsView), new PropertyMetadata(default(Thickness)));
+
+        /// <summary>
         /// Gets or sets the content to appear to the left or above the set strip.
         /// </summary>
         public object SetsStartHeader

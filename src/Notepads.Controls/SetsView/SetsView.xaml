@@ -311,6 +311,7 @@
                               Grid.Row="2"
                               Grid.ColumnSpan="6" 
                               Grid.Column="0"
+                              Margin="{TemplateBinding ContentMargin}"
                               Background="{ThemeResource SetsViewItemHeaderBackgroundPressed}"
                               BorderBrush="{TemplateBinding BorderBrush}"
                               BorderThickness="{TemplateBinding BorderThickness}" />

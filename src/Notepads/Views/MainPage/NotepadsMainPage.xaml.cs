@@ -61,6 +61,7 @@ namespace Notepads.Views.MainPage
                 _notepadsCore.TextEditorClosing += OnTextEditorClosing;
                 _notepadsCore.TextEditorSaved += OnTextEditorSaved;
                 _notepadsCore.TextEditorMovedToAnotherAppInstance += OnTextEditorMovedToAnotherAppInstance;
+                _notepadsCore.TextEditorRenamed += async (sender, editor) => await RefreshNotesAsync();
                 _notepadsCore.TextEditorRenamed += (sender, editor) => { if (NotepadsCore.GetSelectedTextEditor() == editor) SetupStatusBar(editor); };
                 _notepadsCore.TextEditorSelectionChanged += (sender, editor) => { if (NotepadsCore.GetSelectedTextEditor() == editor) UpdateLineColumnIndicator(editor); };
                 _notepadsCore.TextEditorFontZoomFactorChanged += (sender, editor) => { if (NotepadsCore.GetSelectedTextEditor() == editor) UpdateFontZoomIndicator(editor); };
@@ -97,6 +98,7 @@ namespace Notepads.Views.MainPage
             InitializeStatusBar();
             InitializeControls();
             InitializeMainMenu();
+            InitializeNotes();
             InitializeKeyboardShortcuts();
 
             // Session backup and restore toggle
@@ -159,6 +161,7 @@ namespace Notepads.Views.MainPage
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.Number7, (args) => NotepadsCore.SwitchTo(6)),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.Number8, (args) => NotepadsCore.SwitchTo(7)),
                 new KeyboardCommand<KeyRoutedEventArgs>(true, false, false, VirtualKey.Number9, (args) => NotepadsCore.SwitchTo(8)),
+                new KeyboardCommand<KeyRoutedEventArgs>(true, true, false, VirtualKey.T, async (args) => await OpenTodayNoteAsync()),
                 new KeyboardCommand<KeyRoutedEventArgs>(VirtualKey.F11, (args) => EnterExitFullScreenMode()),
                 new KeyboardCommand<KeyRoutedEventArgs>(VirtualKey.F12, (args) => EnterExitCompactOverlayMode()),
                 new KeyboardCommand<KeyRoutedEventArgs>(VirtualKey.Escape, (args) => { if (RootSplitView.IsPaneOpen) RootSplitView.IsPaneOpen = false; }),
@@ -205,6 +208,8 @@ namespace Notepads.Views.MainPage
         private async void Sets_Loaded(object sender, RoutedEventArgs e)
         {
             int loadedCount = 0;
+
+            await PrepareNotesFolderAsync(); // Before tabs are restored, as it may move their files
 
             if (!_loaded && AppSettingsService.IsSessionSnapshotEnabled)
             {
@@ -289,6 +294,8 @@ namespace Notepads.Views.MainPage
                 SessionManager.StartSessionBackup();
             }
 
+            await RefreshNotesAsync();
+
             ScheduleAutoSaveForAll(); // Tabs restored with changes that were never saved
 
             await BuildOpenRecentButtonSubItemsAsync();
@@ -353,6 +360,7 @@ namespace Notepads.Views.MainPage
                 LoggingService.LogInfo($"[{nameof(NotepadsMainPage)}] CoreWindow Activated.", consoleOnly: true);
                 Task.Run(() => ApplicationSettingsStore.Write(SettingsKey.ActiveInstanceIdStr, App.InstanceId.ToString()));
                 NotepadsCore.GetSelectedTextEditor()?.StartCheckingFileStatusPeriodically();
+                await RefreshNotesAsync(); // Files may have been added or changed by other apps
                 if (AppSettingsService.IsSessionSnapshotEnabled)
                 {
                     SessionManager.StartSessionBackup();
@@ -554,7 +562,7 @@ namespace Notepads.Views.MainPage
             UpdatePathIndicator(textEditor);
         }
 
-        private void OnTextEditorSaved(object sender, ITextEditor textEditor)
+        private async void OnTextEditorSaved(object sender, ITextEditor textEditor)
         {
             if (NotepadsCore.GetSelectedTextEditor() == textEditor)
             {
@@ -565,6 +573,8 @@ namespace Notepads.Views.MainPage
             {
                 NotificationCenter.Instance.PostNotification(_resourceLoader.GetString("TextEditor_NotificationMsg_FileSaved"), 1500);
             }
+
+            await RefreshNotesAsync();
         }
 
         private void OnTextEditorMovedToAnotherAppInstance(object sender, ITextEditor textEditor)
