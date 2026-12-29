@@ -1,0 +1,37 @@
+﻿HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary = Allow
+HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\documentsLibrary = 
+  installer: Step 1 of 2: Trusting this build. Choose Yes when Windows asks.
+  installer: Step 2 of 2: Installing. This can take a minute.
+  installer: 
+  installer: Done. Creed8 Notepad 0.1.10.0 is installed and in your Start menu.
+Updated 0.1.9.0 to 0.1.10.0
+PASS installer updates
+PASS old certificates are removed
+PASS note survives the update
+PASS tab survives the update
+  installer: Step 2 of 2: Installing. This can take a minute.
+  installer: 
+  installer: Done. Creed8 Notepad 0.1.10.0 is installed and in your Start menu.
+PASS installs
+Permission question shown: False
+PASS moves notes of the first version
+PASS window opens
+PASS auto saves new note
+Reply to the hosting question
+Finish the homepage review
+PASS saves on close
+PASS Today note is saved by date
+PASS renames by note name
+PASS search finds the note
+PASS pins
+PASS delete moves to trash
+PASS restore from trash
+Tabs 3 -> 4
+PASS main menu works by mouse
+PASS dark mode
+PASS tabs and theme come back
+\2026-12-29.txt
+\Homepage copy review.txt
+\Old note.txt
+\Untitled (2).txt
+\Untitled.txt
