@@ -1,0 +1,19 @@
+﻿Upstream: Notepads_1.5.6.0_x86_x64_arm64.msixbundle
+Deployment failed with HRESULT: 0x80073CF3, Package failed updates, dependency or conflict validation.
+
+Windows cannot install package 19282JackieLiu.Notepads-Beta_1.5.6.0_x64__echhpq9pdbte8 because this package depends on a framework that could not be found. Provide the framework "Microsoft.Services.Store.Engagement" published by "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US", with neutral or x64 processor architecture and minimum version 10.0.23012.0, along with this package to install. The frameworks with name "Microsoft.Services.Store.Engagement" currently installed are
+Windows cannot install package 19282JackieLiu.Notepads-Beta_1.5.6.0_x64__echhpq9pdbte8 because this package depends on a framework that could not be found. Provide the framework "Microsoft.Services.Store.Engagement" published by "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US", with neutral or x64 processor architecture and minimum version 10.0.23012.0, along with this package to install. The frameworks with name "Microsoft.Services.Store.Engagement" currently installed are: {}
+
+NOTE: For additional information, look for [ActivityId] e7e1bbbb-2e50-0003-503f-fd5db297dd01 in the Event Log or use the command line Get-AppPackageLog -ActivityID e7e1bbbb-2e50-0003-503f-fd5db297dd01
+
+Installed: 
+Tabs 
+MISSING element to click
+MISSING element to click
+original, plain click: tabs 
+MISSING element to click
+original, click after real movement: tabs 
+Installed: Creed8.Notepad_0.1.8.0_x64__wefpabq7yqsjw
+Tabs 1
+creed8, plain click: tabs 1
+creed8, click after real movement: tabs 2
