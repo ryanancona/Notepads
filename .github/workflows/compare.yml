@@ -1,0 +1,25 @@
+name: Compare menus with upstream
+on:
+  push:
+    branches: [menu-compare]
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Set-ExecutionPolicy -Scope Process Bypass -Force
+          .\compare.ps1 "$env:RUNNER_TEMP\shots"
+      - if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/shots"
+          git init -q -b menu-compare-result && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "$GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" menu-compare-result
